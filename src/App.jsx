@@ -86,8 +86,30 @@ const autoRatePatch = (q) => ({
   marketRateAt: q.dataTime, marketRateAuto: true, marketRateUpdated: new Date(q.dataTime).toLocaleString(),
 });
 
-// Card rate: your typed rate for 24 hours (card rates change daily), otherwise market rate with the card's fee added
-const CARD_RATE_TTL = 24 * 60 * 60 * 1000;
+// Card rate: a rate you typed, or the real rate worked out from your bank's charge, is used for 3 weeks
+// (long enough for a whole trip, short enough not to carry over to the next one). Otherwise: market rate + the card's fee.
+const CARD_RATE_TTL = 21 * 24 * 60 * 60 * 1000;
+
+function fmtDay(ms) {
+  const d = new Date(ms), now = new Date();
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+}
+const fmtR = (r) => fmt(r, r < 1 ? 6 : 4); // rates under 1 (e.g. EUR per HKD) need more decimals
+const keepRate = (r) => String(Number(Number(r).toPrecision(10)));
+const pctVsMarket = (market, rate) => {
+  if (!(market > 0) || !(rate > 0)) return "";
+  const pct = (market / rate - 1) * 100;
+  return pct >= 0 ? `${fmt(pct, 2)}% over market` : `${fmt(-pct, 2)}% under market`;
+};
+
+// Card expenses paid with the same card (matched by id, or by name for older entries)
+const sameCard = (a, b) => a.method !== "cash" && b.method !== "cash" &&
+  (a.cardId && b.cardId ? a.cardId === b.cardId : (a.cardName || "") === (b.cardName || ""));
+const cardOf = (cards, p) => (p.cardId && cards.find((c) => c.id === p.cardId)) || cards.find((c) => c.name === p.cardName) || null;
+const recostAtRate = (x, rate, fromId) => {
+  const amt = (parseFloat(x.amount) || 0) * (1 + (parseFloat(x.surcharge) || 0) / 100);
+  return { ...x, cardRateAtTime: rate, cardRateAuto: false, rateFromBank: fromId, costHome: amt / rate };
+};
 
 // A typed rate less than 24 hours old (rate is 0 while it's still being typed, e.g. "0.")
 function activeTypedRate(wallet, cardId, now = Date.now()) {
@@ -95,7 +117,7 @@ function activeTypedRate(wallet, cardId, now = Date.now()) {
   if (!ov || ov.rate === "" || ov.rate == null) return null;
   const at = Number(ov.at) || 0;
   if (now - at >= CARD_RATE_TTL) return null;
-  return { raw: String(ov.rate), rate: parseFloat(ov.rate) || 0, at, until: at + CARD_RATE_TTL };
+  return { raw: String(ov.rate), rate: parseFloat(ov.rate) || 0, at, until: at + CARD_RATE_TTL, fromExpense: ov.fromExpense || null };
 }
 
 function cardRateInfo(wallet, card, now = Date.now()) {
@@ -108,7 +130,7 @@ function cardRateInfo(wallet, card, now = Date.now()) {
     : { rate: autoRate, auto: true, autoRate, fee, typed };
 }
 
-// Remove typed card rates older than 24 hours (they are ignored anyway; this keeps backups tidy)
+// Remove card rates older than 3 weeks (they are ignored anyway; this keeps backups tidy)
 function dropExpiredCardRates(s, now = Date.now()) {
   let changed = false;
   const wallets = {};
@@ -304,14 +326,14 @@ function exportToJSON(state) {
 
 function exportToCSV(state) {
   const home = getCur(state.homeCurrency);
-  const rows = [["Wallet", "Type", "Date", "Description", "Method", `Home Amount (${home.code})`, "Travel Amount", "Currency", "Rate", "Market Rate", `Cost (${home.code})`, "Surcharge %", "Card Rate Used", "Blended Rate Used"]];
+  const rows = [["Wallet", "Type", "Date", "Description", "Method", `Home Amount (${home.code})`, "Travel Amount", "Currency", "Rate", "Market Rate", `Cost (${home.code})`, "Surcharge %", "Card Rate Used", "Blended Rate Used", `Charged by Bank (${home.code})`]];
   Object.values(state.wallets || {}).forEach((w) => {
     const tc = w.travelCurrency;
     (w.exchanges || []).forEach((ex) => {
-      rows.push([tc, "Exchange", ex.date, ex.shop, "Cash", ex.homeAmount, ex.travelAmount, tc, ex.rate, ex.marketRateAtTime || "", "", "", "", ""]);
+      rows.push([tc, "Exchange", ex.date, ex.shop, "Cash", ex.homeAmount, ex.travelAmount, tc, ex.rate, ex.marketRateAtTime || "", "", "", "", "", ""]);
     });
     (w.payments || []).forEach((p) => {
-      rows.push([tc, "Spend", p.date, p.description, p.method === "cash" ? "Cash" : (p.cardName || "Card"), "", p.amount, tc, "", p.marketRateAtTime || "", p.costHome, p.surcharge || 0, p.cardRateAtTime || "", p.blendedRateAtTime || ""]);
+      rows.push([tc, "Spend", p.date, p.description, p.method === "cash" ? "Cash" : (p.cardName || "Card"), "", p.amount, tc, "", p.marketRateAtTime || "", p.costHome, p.surcharge || 0, p.cardRateAtTime || "", p.blendedRateAtTime || "", p.bankAmount || ""]);
     });
   });
   const csv = rows.map((r) => r.map((v) => `"${v}"`).join(",")).join("\n");
@@ -1398,6 +1420,7 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
   const [surcharge, setSurcharge] = useState("0");
   const [cardIdx, setCardIdx] = useState(0);
   const [editingId, setEditingId] = useState(null);
+  const [focusBank, setFocusBank] = useState(false);
 
   const amt = parseFloat(amount) || 0;
   const sur = parseFloat(surcharge) || 0;
@@ -1432,6 +1455,7 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
       cardName: method !== "cash" ? selectedCard?.name : null,
       cardRateAtTime: method !== "cash" ? cardRateVal : null,
       cardRateAuto: method !== "cash" ? cardInfo.auto : null,
+      rateFromBank: method !== "cash" && !cardInfo.auto ? cardInfo.typed?.fromExpense || null : null,
       blendedRateAtTime: method === "cash" ? cashRate : null,
       marketRateAtTime: marketRate || null,
     };
@@ -1445,10 +1469,38 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
     if (editingId === id) setEditingId(null);
   };
 
+  // Saving an expense with your bank's HKD amount gives the card's real rate.
+  // Offer to use it for the rest of the trip, and for this trip's other expenses on that card.
   const savePayment = (updated) => {
-    updateWallet(walletCode, { payments: wallet.payments.map((p) => (p.id === updated.id ? updated : p)) });
+    const before = wallet.payments.find((x) => x.id === updated.id);
+    let payments = wallet.payments.map((x) => (x.id === updated.id ? updated : x));
+    let cardOverrides = wallet.cardOverrides || {};
+    const rate = updated.cardRateAtTime;
+    if (updated.method !== "cash" && parseFloat(updated.bankAmount) > 0 && rate > 0 && rate !== before?.cardRateAtTime) {
+      const card = cardOf(state.cards, updated);
+      const name = card?.name || updated.cardName || "This card";
+      const until = updated.id + CARD_RATE_TTL;
+      const forNew = !!card && Date.now() < until;
+      const others = payments.filter((x) => x.id !== updated.id && sameCard(x, updated)
+        && !(parseFloat(x.bankAmount) > 0) && Math.abs(x.id - updated.id) < CARD_RATE_TTL);
+      if (forNew || others.length) {
+        const vs = pctVsMarket(updated.marketRateAtTime, rate);
+        const uses = [
+          forNew && `for new ${name} expenses in this wallet until ${fmtDay(until)}`,
+          others.length && `to update ${others.length} other ${name} expense${others.length > 1 ? "s" : ""} from this trip`,
+        ].filter(Boolean).join(", and ");
+        if (confirm(`${name}'s real rate: ${fmtRate(rate)}${vs ? ` (${vs})` : ""}.\n\nUse it ${uses}?`)) {
+          if (forNew) cardOverrides = { ...cardOverrides, [card.id]: { rate: keepRate(rate), at: updated.id, fromExpense: updated.id } };
+          const ids = new Set(others.map((x) => x.id));
+          payments = payments.map((x) => (ids.has(x.id) ? recostAtRate(x, rate, updated.id) : x));
+        }
+      }
+    }
+    updateWallet(walletCode, { payments, cardOverrides });
     setEditingId(null);
+    setFocusBank(false);
   };
+  const openEditor = (id, bank = false) => { setFocusBank(bank); setEditingId(id); };
 
   // Typed card rate for this wallet; clearing it goes back to automatic
   const setCardOverride = (cardId, rate) => {
@@ -1505,13 +1557,19 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
                   )}
                 </div>
                 <div style={{ fontSize: 11, color: T.textTer }}>
-                  {!info.auto ? `Your rate, typed ${fmtWhen(typed.at)} · back to auto ${fmtWhen(typed.until)}` : info.autoRate > 0 ? `Market rate + ${info.fee}% fee` : "Needs the market rate (Exchange tab)"}
+                  {(() => {
+                    if (info.auto) return info.autoRate > 0 ? `Market rate + ${info.fee}% fee` : "Needs the market rate (Exchange tab)";
+                    if (!typed.fromExpense) return `Your rate, typed ${fmtWhen(typed.at)} · until ${fmtDay(typed.until)}`;
+                    const src = wallet.payments.find((x) => x.id === typed.fromExpense);
+                    const vs = src ? pctVsMarket(src.marketRateAtTime, typed.rate) : "";
+                    return `Real rate from your bank${src ? ` (${src.description.trim()}, ${fmtDay(src.id)})` : ""}${vs ? ` · ${vs}` : ""} · until ${fmtDay(typed.until)}`;
+                  })()}
                 </div>
               </div>
             );
           })}
           <p style={{ margin: 0, fontSize: 11, color: T.textTer }}>
-            Rates are calculated from the market rate and each card's fee. To use your bank's exact rate, type it in: card rates change daily, so it's used for 24 hours. Changes never affect past expenses.
+            Without a rate of your own, the app uses the market rate plus the card's fee. For the real rate: make a small card purchase at the start of a trip, and once your bank shows what it charged in {home.code}, tap ＋ Bank amount on that expense. A rate from your bank, or one you type here, is used for 3 weeks. Changing a rate here never affects past expenses.
           </p>
         </div>
       </Card>
@@ -1567,7 +1625,7 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
               {method === "card" && cardRateVal > 0 && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ fontSize: 13, color: T.textSec }}>{selectedCard.name}{cardInfo.auto ? " (auto rate)" : " (your rate)"}</span>
+                    <span style={{ fontSize: 13, color: T.textSec }}>{selectedCard.name}{cardInfo.auto ? " (auto rate)" : cardInfo.typed?.fromExpense ? " (real rate)" : " (your rate)"}</span>
                     <span style={{ fontSize: 16, fontWeight: 800, fontFamily: "'DM Mono', monospace" }}>{home.symbol}{fmt(cardCostHome)}</span>
                   </div>
                   {sur > 0 && <div style={{ fontSize: 11, color: T.warn }}>Includes {sur}% surcharge ({travel.symbol}{fmt(amtWithSurcharge - amt)} extra)</div>}
@@ -1609,7 +1667,7 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {[...wallet.payments].reverse().map((p) => editingId === p.id ? (
               <PaymentEditor key={p.id} p={p} state={state} wallet={wallet} home={home} travel={travel}
-                cashRate={cashRate} onSave={savePayment} onCancel={() => setEditingId(null)} />
+                cashRate={cashRate} focusBank={focusBank} onSave={savePayment} onCancel={() => openEditor(null)} />
             ) : (
               <div key={p.id} style={{ background: T.input, borderRadius: 10, padding: "10px 12px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -1621,35 +1679,47 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <button onClick={() => setEditingId(p.id)}
+                    <button onClick={() => openEditor(p.id)}
                       style={{ background: T.accentLight, border: "none", borderRadius: 6, color: T.accent, fontSize: 12, fontWeight: 700, cursor: "pointer", padding: "5px 12px", fontFamily: "inherit" }}>Edit</button>
                     <button onClick={() => removePayment(p.id)} style={{ background: "none", border: "none", color: T.textTer, fontSize: 16, cursor: "pointer", padding: "2px 4px" }}>✕</button>
                   </div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 6, paddingTop: 6, borderTop: `1px solid ${T.divider}` }}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
-                    <span style={{ color: T.textTer }}>Cost</span>
+                    <span style={{ color: parseFloat(p.bankAmount) > 0 ? T.good : T.textTer }}>
+                      Cost{parseFloat(p.bankAmount) > 0 ? " · from your bank ✓" : p.method !== "cash" && p.cardRateAuto === true ? " · estimate" : ""}
+                    </span>
                     <span style={{ fontFamily: "'DM Mono', monospace", fontWeight: 700 }}>{home.symbol}{fmt(p.costHome)}</span>
                   </div>
                   {p.method === "cash" && p.blendedRateAtTime && (
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11 }}>
                       <span style={{ color: T.textTer }}>Cash rate used</span>
-                      <span style={{ fontFamily: "'DM Mono', monospace", color: T.textSec }}>{fmt(p.blendedRateAtTime, 4)}</span>
+                      <span style={{ fontFamily: "'DM Mono', monospace", color: T.textSec }}>{fmtR(p.blendedRateAtTime)}</span>
                     </div>
                   )}
                   {p.method !== "cash" && p.cardRateAtTime && (
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11 }}>
-                      <span style={{ color: T.textTer }}>{p.cardName} rate used{p.cardRateAuto ? " (auto)" : ""}</span>
-                      <span style={{ fontFamily: "'DM Mono', monospace", color: T.textSec }}>{fmt(p.cardRateAtTime, 4)}</span>
+                      <span style={{ color: T.textTer }}>
+                        {p.cardName} {parseFloat(p.bankAmount) > 0 ? "real rate" : `rate used${p.cardRateAuto ? " (auto)" : p.rateFromBank ? " (from bank)" : ""}`}
+                      </span>
+                      <span style={{ fontFamily: "'DM Mono', monospace", color: T.textSec }}>{fmtR(p.cardRateAtTime)}</span>
                     </div>
                   )}
                   {p.marketRateAtTime && (
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11 }}>
                       <span style={{ color: T.textTer }}>Market rate</span>
-                      <span style={{ fontFamily: "'DM Mono', monospace", color: T.textSec }}>{fmt(p.marketRateAtTime, 4)}</span>
+                      <span style={{ fontFamily: "'DM Mono', monospace", color: T.textSec }}>{fmtR(p.marketRateAtTime)}</span>
                     </div>
                   )}
-                  <div style={{ fontSize: 10, color: T.textTer, marginTop: 2 }}>{p.date}{p.editedAt ? " · edited" : ""}</div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 2 }}>
+                    <span style={{ fontSize: 10, color: T.textTer }}>{p.date}{p.editedAt ? " · edited" : ""}</span>
+                    {p.method !== "cash" && !(parseFloat(p.bankAmount) > 0) && Date.now() - p.id < CARD_RATE_TTL && (
+                      <button onClick={() => openEditor(p.id, true)}
+                        style={{ background: "none", border: "none", color: T.accent, fontSize: 12, fontWeight: 700, cursor: "pointer", padding: "2px 0", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+                        ＋ Bank amount
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -1662,7 +1732,7 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
 
 // ─── Payment Editor (inline in Spend History) ───────────────────────────────
 
-function PaymentEditor({ p, state, wallet, home, travel, cashRate, onSave, onCancel }) {
+function PaymentEditor({ p, state, wallet, home, travel, cashRate, focusBank, onSave, onCancel }) {
   const roundRate = (r) => (r > 0 ? String(Number(Number(r).toPrecision(8))) : "");
   const origAmt = parseFloat(p.amount) || 0;
   const origSur = p.method === "cash" ? 0 : parseFloat(p.surcharge) || 0;
@@ -1684,6 +1754,8 @@ function PaymentEditor({ p, state, wallet, home, travel, cashRate, onSave, onCan
   const [surcharge, setSurcharge] = useState(String(origSur));
   const [rate, setRate] = useState(roundRate(origRate));
   const [rateAuto, setRateAuto] = useState(p.method === "cash" ? null : p.cardRateAuto ?? null);
+  const [rateFrom, setRateFrom] = useState(p.method === "cash" ? null : p.rateFromBank ?? null);
+  const [bank, setBank] = useState(parseFloat(p.bankAmount) > 0 ? String(p.bankAmount) : "");
 
   const options = [
     { key: "cash", label: "💵 Cash" },
@@ -1694,11 +1766,15 @@ function PaymentEditor({ p, state, wallet, home, travel, cashRate, onSave, onCan
   // Switching method loads the matching rate; switching back restores the original one
   const pickMethod = (k) => {
     setKey(k);
-    if (k === initialKey) { setRate(roundRate(origRate)); setRateAuto(p.method === "cash" ? null : p.cardRateAuto ?? null); }
-    else if (k === "cash") { setRate(roundRate(cashRate)); setRateAuto(null); }
+    if (k === initialKey) {
+      setRate(roundRate(origRate));
+      setRateAuto(p.method === "cash" ? null : p.cardRateAuto ?? null);
+      setRateFrom(p.method === "cash" ? null : p.rateFromBank ?? null);
+    } else if (k === "cash") { setRate(roundRate(cashRate)); setRateAuto(null); setRateFrom(null); }
     else {
       const info = cardRateInfo(wallet, state.cards.find((c) => c.id === k));
       setRate(roundRate(info.rate)); setRateAuto(info.auto);
+      setRateFrom(info.auto ? null : info.typed?.fromExpense || null);
     }
   };
 
@@ -1706,8 +1782,12 @@ function PaymentEditor({ p, state, wallet, home, travel, cashRate, onSave, onCan
   const a = parseFloat(amount) || 0;
   const r = parseFloat(rate) || 0;
   const s = isCash ? 0 : parseFloat(surcharge) || 0;
-  const cost = r > 0 ? (a * (1 + s / 100)) / r : 0;
-  const canSave = a > 0 && r > 0;
+  // With the amount your bank charged, the cost is exact and the card's real rate follows from it
+  const b = isCash ? 0 : parseFloat(bank) || 0;
+  const bankRate = b > 0 && a > 0 ? (a * (1 + s / 100)) / b : 0;
+  const useRate = b > 0 ? bankRate : r;
+  const cost = b > 0 ? b : r > 0 ? (a * (1 + s / 100)) / r : 0;
+  const canSave = a > 0 && useRate > 0;
 
   const save = () => {
     if (!canSave) return;
@@ -1721,8 +1801,10 @@ function PaymentEditor({ p, state, wallet, home, travel, cashRate, onSave, onCan
       costHome: cost,
       cardId: isCash ? null : card ? card.id : p.cardId || null,
       cardName: isCash ? null : card ? card.name : p.cardName,
-      cardRateAtTime: isCash ? null : r,
-      cardRateAuto: isCash ? null : rateAuto,
+      cardRateAtTime: isCash ? null : useRate,
+      cardRateAuto: isCash ? null : b > 0 ? false : rateAuto,
+      rateFromBank: isCash || b > 0 ? null : rateFrom,
+      bankAmount: b > 0 ? b : null,
       blendedRateAtTime: isCash ? r : null,
       editedAt: new Date().toLocaleString(),
     });
@@ -1743,16 +1825,30 @@ function PaymentEditor({ p, state, wallet, home, travel, cashRate, onSave, onCan
         ))}
       </div>
       {!isCash && <NumInput value={surcharge} onChange={setSurcharge} placeholder="0" prefix="Surcharge" suffix="%" />}
-      <div>
-        <label style={{ fontSize: 11, color: T.textTer, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>Rate used</label>
-        <NumInput value={rate} onChange={(v) => { setRate(v); setRateAuto(false); }} placeholder="Rate" prefix={`1 ${home.code} =`} suffix={travel.code} style={{ marginTop: 4 }} />
-        <div style={{ fontSize: 11, color: T.textTer, marginTop: 4 }}>Kept from when you logged it. Change it only if it was wrong.</div>
-      </div>
+      {!isCash && (
+        <div>
+          <label style={{ fontSize: 11, color: T.textTer, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>Charged by your bank ({home.code})</label>
+          <NumInput value={bank} onChange={setBank} placeholder="From your banking app" prefix={home.symbol}
+            autoFocus={!!focusBank} style={{ marginTop: 4 }} />
+        </div>
+      )}
+      {b > 0 ? (
+        <div style={{ fontSize: 12, color: T.good, background: T.goodBg, padding: "8px 10px", borderRadius: 8 }}>
+          Real rate: <strong style={{ fontFamily: "'DM Mono', monospace" }}>1 {home.code} = {bankRate > 0 ? fmtR(bankRate) : "—"} {travel.code}</strong>
+          {bankRate > 0 && pctVsMarket(p.marketRateAtTime, bankRate) ? ` · ${pctVsMarket(p.marketRateAtTime, bankRate)}` : ""}
+        </div>
+      ) : (
+        <div>
+          <label style={{ fontSize: 11, color: T.textTer, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>Rate used</label>
+          <NumInput value={rate} onChange={(v) => { setRate(v); setRateAuto(false); setRateFrom(null); }} placeholder="Rate" prefix={`1 ${home.code} =`} suffix={travel.code} style={{ marginTop: 4 }} />
+          <div style={{ fontSize: 11, color: T.textTer, marginTop: 4 }}>Kept from when you logged it. Change it only if it was wrong.</div>
+        </div>
+      )}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, padding: "8px 10px", background: T.input, borderRadius: 8 }}>
         <span style={{ color: T.textSec }}>Cost <span style={{ color: T.textTer, fontSize: 11 }}>(was {home.symbol}{fmt(p.costHome)})</span></span>
         <span style={{ fontFamily: "'DM Mono', monospace", fontWeight: 800 }}>{cost > 0 ? `${home.symbol}${fmt(cost)}` : "—"}</span>
       </div>
-      {r === 0 && <p style={{ margin: 0, fontSize: 11, color: T.bad }}>Enter the rate to calculate the cost</p>}
+      {useRate === 0 && <p style={{ margin: 0, fontSize: 11, color: T.bad }}>Enter the rate to calculate the cost</p>}
       <div style={{ display: "flex", gap: 8 }}>
         <Btn onClick={save} disabled={!canSave} style={{ flex: 1 }}>Save</Btn>
         <Btn onClick={onCancel} variant="secondary" style={{ flex: 1 }}>Cancel</Btn>
