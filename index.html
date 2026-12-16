@@ -1,35 +1,1636 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#f8f9fb" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <title>Travel FX</title>
-    <style>
-      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-      html, body, #root { height: 100%; }
-      body {
-        background: #f8f9fb;
-        font-family: 'DM Sans', -apple-system, sans-serif;
-        -webkit-font-smoothing: antialiased;
-        -webkit-tap-highlight-color: transparent;
-        overscroll-behavior: none;
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ec">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Freshket">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<title>Freshket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#f7f3ec;--cream2:#efe9de;--white:#ffffff;--text:#1a1510;--text-mid:#6b5f50;--text-dim:#a89880;
+  --green:#2d6a4f;--green-light:#d8f3dc;--green-mid:#52b788;
+  --orange:#e07b39;--orange-light:#fdf0e6;
+  --red:#c1440e;--red-light:#fdeae3;
+  --blue:#2c6e9b;--blue-light:#dff0fb;
+  --gold:#c8922a;--gold-light:#fef3dc;
+  --border:#ddd5c6;--shadow:0 2px 12px rgba(26,21,16,0.08);--radius:16px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--cream);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100dvh;overflow-x:hidden}
+.header{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--white);border-bottom:1.5px solid var(--border);padding:calc(var(--safe-top) + 10px) 16px 10px;box-shadow:0 2px 16px rgba(26,21,16,0.06)}
+.header-inner{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.header-top{display:flex;align-items:center;gap:8px}
+.logo-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.logo-icon{width:34px;height:34px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--green);letter-spacing:-0.5px}
+.search-wrap{flex:1;position:relative}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-dim);pointer-events:none;font-size:16px}
+#search{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:9px 12px 9px 34px;outline:none;transition:border-color 0.2s}
+#search:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(45,106,79,0.1);background:var(--white)}
+#search::placeholder{color:var(--text-dim)}
+.scan-btn{background:var(--orange-light);color:var(--orange);border:1.5px solid #f0c8a8;border-radius:12px;width:38px;height:38px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.15s}
+.scan-btn:active{transform:scale(0.92)}
+.add-btn{background:var(--green);color:white;border:none;border-radius:12px;width:38px;height:38px;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(45,106,79,0.3);transition:transform 0.15s}
+.add-btn:active{transform:scale(0.92)}
+.filterbar{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.filterbar::-webkit-scrollbar{display:none}
+.filter-row{display:flex;gap:6px}
+.chip{background:var(--cream);border:1.5px solid var(--border);border-radius:20px;color:var(--text-mid);font-size:12px;font-weight:500;padding:5px 13px;cursor:pointer;white-space:nowrap;transition:all 0.15s;flex-shrink:0}
+.chip.active{background:var(--green);border-color:var(--green);color:white}
+.chip:active{transform:scale(0.95)}
+.chip-live{border-color:#e53e3e;color:#e53e3e}
+.chip-live.active{background:#e53e3e;border-color:#e53e3e;color:white}
+.content{padding-top:calc(var(--safe-top) + 128px);padding-bottom:calc(var(--safe-bottom) + 80px);max-width:600px;margin:0 auto;padding-left:16px;padding-right:16px}
+.comparison-header{padding:16px 0 8px;display:flex;align-items:baseline;gap:8px}
+.comparison-title{font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--text)}
+.comparison-subtitle{font-size:12px;color:var(--text-dim)}
+.comparison-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px;box-shadow:var(--shadow)}
+.comp-row{display:flex;align-items:center;padding:13px 14px;border-bottom:1px solid var(--border);gap:12px;cursor:pointer;position:relative;transition:background 0.15s}
+.comp-row:last-child{border-bottom:none}
+.comp-row:active{background:var(--cream)}
+.rank-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.rank-1{background:var(--gold-light);color:var(--gold)}
+.rank-2,.rank-3{background:var(--cream2);color:var(--text-mid)}
+.rank-other{background:var(--cream);color:var(--text-dim);font-size:11px}
+.comp-main{flex:1;min-width:0}
+.comp-store{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comp-qty{font-size:11px;color:var(--text-dim);margin-top:2px}
+.comp-equiv{font-size:10px;color:var(--green-mid);margin-top:1px}
+.comp-prices{text-align:right;flex-shrink:0}
+.comp-unit-price{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--text)}
+.comp-unit-price.best{color:var(--green)}
+.comp-total-price{font-size:11px;color:var(--text-dim);margin-top:1px}
+.best-badge{position:absolute;right:14px;top:10px;background:var(--green);color:white;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase}
+.savings-bar-wrap{padding:0 14px;margin-top:4px}
+.savings-bar{height:4px;background:var(--cream2);border-radius:2px;overflow:hidden;margin-bottom:2px}
+.savings-bar-fill{height:100%;border-radius:2px;background:var(--green-mid)}
+.savings-bar-fill.expensive{background:var(--orange)}
+.savings-label{font-size:10px;color:var(--text-dim);text-align:right;padding-bottom:8px}
+.store-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-hk{background:var(--orange)}.dot-costco{background:var(--blue)}.dot-sams{background:var(--green-mid)}
+.section-header{display:flex;align-items:center;gap:8px;padding:16px 0 8px}
+.section-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.section-icon.hk{background:var(--orange-light)}.section-icon.costco{background:var(--blue-light)}.section-icon.sams{background:var(--green-light)}
+.section-name{font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:var(--text)}
+.section-count{font-size:11px;color:var(--text-dim);background:var(--cream2);padding:2px 8px;border-radius:10px}
+.item-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 14px;margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow);transition:box-shadow 0.2s,border-color 0.2s;position:relative;overflow:hidden}
+.item-card.expanded{border-color:var(--green);box-shadow:0 4px 20px rgba(45,106,79,0.12)}
+.item-card::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px}
+.item-card[data-type="hk"]::after{background:var(--orange)}
+.item-card[data-type="costco"]::after{background:var(--blue)}
+.item-card[data-type="sams"]::after{background:var(--green-mid)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.item-name{font-size:14px;font-weight:600;color:var(--text);flex:1;line-height:1.3}
+.item-price-col{text-align:right;flex-shrink:0}
+.item-price{font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:var(--green)}
+.item-unit{font-size:10px;color:var(--text-dim);margin-top:1px}
+.item-meta{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.store-chip{font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px}
+.store-chip.hk{background:var(--orange-light);color:var(--orange)}
+.store-chip.costco{background:var(--blue-light);color:var(--blue)}
+.store-chip.sams{background:var(--green-light);color:var(--green)}
+.qty-text{font-size:11px;color:var(--text-dim)}
+.card-expanded{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);flex-direction:column;gap:10px}
+.item-card.expanded .card-expanded{display:flex}
+.exp-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text-mid)}
+.exp-row span:last-child{color:var(--text);font-weight:500}
+.card-actions{display:flex;gap:8px;margin-top:4px}
+.act-btn{flex:1;padding:9px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.act-btn:active{opacity:0.7}
+.edit-btn{background:var(--cream2);color:var(--text);border:1.5px solid var(--border)}
+.del-btn{background:var(--red-light);color:var(--red);border:1.5px solid #f5c4b5}
+.empty{text-align:center;padding:60px 20px}
+.empty-emoji{font-size:52px;margin-bottom:12px}
+.empty p{font-size:14px;color:var(--text-mid)}
+.statsbar{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1.5px solid var(--border);padding:8px 16px calc(var(--safe-bottom) + 8px);display:flex;justify-content:space-around;z-index:99;box-shadow:0 -2px 12px rgba(26,21,16,0.06)}
+.stat{text-align:center}
+.stat-num{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--green)}
+.stat-label{font-size:9px;color:var(--text-dim);letter-spacing:0.5px;text-transform:uppercase;margin-top:1px}
+.stat-div{width:1px;background:var(--border);align-self:stretch;margin:2px 0}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,21,16,0.5);z-index:200;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:24px 24px 0 0;border:1.5px solid var(--border);border-bottom:none;width:100%;max-width:600px;padding:6px 20px calc(var(--safe-bottom) + 24px);animation:slideUp 0.28s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 -8px 40px rgba(26,21,16,0.12)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 16px}
+.modal-title{font-family:'Fraunces',serif;font-size:22px;font-weight:700;margin-bottom:18px;color:var(--text)}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:600;color:var(--text-mid);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px}
+.form-group input,.form-group select{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;padding:11px 14px;outline:none;transition:border-color 0.2s;-webkit-appearance:none}
+.form-group input:focus,.form-group select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(45,106,79,0.1);background:var(--white)}
+.form-row{display:flex;gap:10px}
+.form-row .form-group{flex:1}
+.modal-btns{display:flex;gap:10px;margin-top:18px}
+.btn-cancel{flex:1;padding:13px;background:var(--cream2);border:1.5px solid var(--border);border-radius:14px;color:var(--text-mid);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+.btn-save{flex:2;padding:13px;background:var(--green);border:none;border-radius:14px;color:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(45,106,79,0.3)}
+.btn-save:active{opacity:0.85}
+.hint-text{font-size:11px;color:var(--text-dim);margin-top:4px;padding-left:4px}
+.results-meta{font-size:12px;color:var(--text-dim);padding:14px 0 4px}
+/* SCAN */
+.scan-status{font-size:13px;color:var(--text-mid);text-align:center;padding:12px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px}
+.scan-status.loading{color:var(--green)}
+.scan-status.error{color:var(--red)}
+.scan-found-label{font-size:11px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.scan-item-card{background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:border-color 0.2s}
+.scan-edit-namerow{display:flex;gap:6px;align-items:stretch}
+.scan-edit-namerow .scan-edit-name{flex:1;min-width:0}
+.scan-edit-flip{background:var(--blue-light);color:var(--blue);border:1.5px solid #b8d8ec;border-radius:8px;padding:0 12px;font-size:16px;font-weight:700;cursor:pointer;flex-shrink:0}
+.scan-edit-flip:active{opacity:0.7}
+.scan-suggest{background:var(--gold-light);border:1.5px solid #ecd9a8;border-radius:8px;padding:7px 10px;font-size:11px;color:var(--text-mid);cursor:pointer;line-height:1.4}
+.scan-suggest strong{color:var(--text);font-weight:600}
+.scan-suggest:active{opacity:0.7}
+.browse-meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sort-sel{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:5px 9px;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--text-mid);outline:none;-webkit-appearance:none;cursor:pointer}
+.sort-sel:focus{border-color:var(--green)}
+.scan-edit-card{background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.scan-edit-name{width:100%;background:var(--white);border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text);outline:none;-webkit-appearance:none}
+.scan-edit-name:focus{border-color:var(--green)}
+.scan-edit-row{display:flex;gap:6px}
+.scan-edit-qty,.scan-edit-price{flex:1;min-width:0;background:var(--white);border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;-webkit-appearance:none}
+.scan-edit-cur,.scan-edit-store{flex:1;min-width:0;background:var(--white);border:1.5px solid var(--border);border-radius:8px;padding:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;-webkit-appearance:none}
+.scan-edit-qty:focus,.scan-edit-price:focus,.scan-edit-cur:focus,.scan-edit-store:focus{border-color:var(--green)}
+.scan-edit-add{background:var(--green);color:white;border:none;border-radius:8px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.scan-edit-add:active{opacity:0.8}
+.scan-edit-skip{background:var(--cream2);color:var(--text-mid);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.scan-edit-skip:active{opacity:0.7}
+.scan-item-card:active{background:var(--green-light);border-color:var(--green)}
+.scan-item-info{flex:1}
+.scan-item-name{font-size:14px;font-weight:600;color:var(--text)}
+.scan-item-detail{font-size:11px;color:var(--text-dim);margin-top:3px}
+.scan-item-price{font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:var(--green);white-space:nowrap}
+.scan-add-hint{font-size:10px;color:var(--green);font-weight:600;text-align:center;margin-top:8px}
+/* LIVE */
+.live-banner{background:#fff5f5;border:1.5px solid #fed7d7;border-radius:12px;padding:10px 14px;margin:12px 0 8px;display:flex;align-items:center;gap:8px;font-size:12px;color:#c53030}
+.live-banner strong{font-weight:700}
+.live-search-wrap{margin-bottom:10px}
+.live-search{width:100%;background:var(--white);border:1.5px solid #fed7d7;border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;padding:12px 14px;outline:none;transition:border-color 0.2s;-webkit-appearance:none}
+.live-search:focus{border-color:#e53e3e;box-shadow:0 0 0 3px rgba(229,62,62,0.1)}
+.live-search::placeholder{color:var(--text-dim)}
+.live-loading{text-align:center;padding:40px 20px;color:var(--text-dim);font-size:14px}
+.live-spinner{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.live-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px;box-shadow:var(--shadow)}
+.live-card-header{padding:12px 14px 8px;border-bottom:1px solid var(--border)}
+.live-product-name{font-size:14px;font-weight:600;color:var(--text);line-height:1.3}
+.live-product-brand{font-size:11px;color:var(--text-dim);margin-top:2px}
+.live-price-row{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;transition:background 0.15s}
+.live-price-row:last-child{border-bottom:none}
+.live-price-row.best-live{background:var(--green-light)}
+.live-store-name{flex:1;font-size:13px;font-weight:500;color:var(--text)}
+.live-offer{font-size:10px;color:var(--orange);margin-top:2px}
+.live-price-val{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--text)}
+.live-price-val.cheapest{color:var(--green)}
+.live-save-btn{background:var(--green);color:white;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+.live-save-btn:active{opacity:0.8}
+.live-best-badge{background:var(--green);color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px;margin-left:6px}
+.live-empty{text-align:center;padding:40px 20px;color:var(--text-dim)}
+.live-tag{font-size:9px;font-weight:700;background:#fff5f5;color:#e53e3e;border:1px solid #fed7d7;padding:1px 6px;border-radius:4px;margin-left:6px}
+.split-card{background:var(--white);border:1.5px solid var(--green);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);margin-bottom:6px}
+.split-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:9px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.split-title{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--text)}
+.split-sub{font-size:10px;color:var(--text-dim);margin-top:2px}
+.split-total{font-family:'Fraunces',serif;font-size:19px;font-weight:700;color:var(--green);white-space:nowrap}
+.split-row{display:flex;align-items:baseline;gap:8px;font-size:12px;padding:3px 0}
+.split-item{flex:1;color:var(--text);text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.split-where{color:var(--text-dim);font-size:10px;white-space:nowrap}
+.split-price{color:var(--text-mid);font-weight:600;white-space:nowrap}
+.chip-basket{border-color:var(--blue);color:var(--blue)}
+.chip-basket.active{background:var(--blue);border-color:var(--blue);color:white}
+.chip-clean{border-color:var(--gold);color:var(--gold)}
+.chip-clean.active{background:var(--gold);border-color:var(--gold);color:white}
+.basket-banner{background:var(--blue-light);border:1.5px solid #b8d8ec;border-radius:12px;padding:10px 14px;margin:12px 0 8px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--blue);line-height:1.4}
+.basket-note{font-size:11px;color:var(--text-dim);margin:2px 0 8px;line-height:1.4}
+.basket-search{width:100%;background:var(--white);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;padding:11px 14px;outline:none;-webkit-appearance:none}
+.basket-search:focus{border-color:var(--blue)}
+.basket-row{display:flex;align-items:center;gap:10px;background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.basket-row.on{border-color:var(--blue);background:var(--blue-light)}
+.basket-check{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border);background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--blue);flex-shrink:0}
+.basket-row.on .basket-check{background:var(--blue);color:white;border-color:var(--blue)}
+.basket-name{flex:1;font-size:14px;font-weight:600;color:var(--text);text-transform:capitalize}
+.basket-count{font-size:10px;color:var(--text-dim);white-space:nowrap}
+.clean-banner{background:var(--gold-light);border:1.5px solid #ecd9a8;border-radius:12px;padding:10px 14px;margin:12px 0 8px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-mid);line-height:1.4}
+.clean-card{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:8px;box-shadow:var(--shadow)}
+.clean-store{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.clean-names{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;line-height:1.35}
+.clean-old{color:var(--text-dim);text-decoration:line-through}
+.clean-arrow{color:var(--text-dim)}
+.clean-new{color:var(--text);font-weight:600}
+.clean-why{font-size:10px;color:var(--text-dim);margin-top:3px}
+.clean-qty{font-size:11px;color:var(--orange);margin-top:5px}
+.clean-actions{display:flex;gap:6px;margin-top:9px}
+.clean-apply{flex:1;background:var(--green);color:white;border:none;border-radius:8px;padding:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+.clean-edit{background:var(--cream2);color:var(--text);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer}
+.clean-skip{background:var(--cream);color:var(--text-dim);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer}
+.age-chip{font-size:10px;color:var(--text-dim);background:var(--cream2);padding:2px 7px;border-radius:6px}
+.trend-chip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px}
+.trend-chip.up{background:var(--red-light);color:var(--red)}
+.trend-chip.down{background:var(--green-light);color:var(--green)}
+.comp-age{font-size:10px;color:var(--text-dim);margin-top:2px}
+.trend-up{color:var(--red);font-weight:600}
+.trend-down{color:var(--green);font-weight:600}
+.hist-wrap{border-top:1px dashed var(--border);padding-top:8px;margin-top:2px}
+.hist-title{font-size:10px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px}
+.hist-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text-mid);padding:2px 0}
+.unit-warn{background:var(--gold-light);border:1.5px solid #ecd9a8;border-radius:10px;padding:7px 11px;font-size:11px;color:var(--text-mid);margin-bottom:8px;line-height:1.4}
+.live-count{font-size:11px;color:var(--text-dim);padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo-wrap">
+        <div class="logo-icon">🛒</div>
+        <div class="logo-text">Freshket</div>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="search" placeholder="Search &amp; compare prices…" autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
+      <button class="scan-btn" onclick="openScan()">📷</button>
+      <button class="scan-btn" onclick="openBackup()" style="background:var(--blue-light);color:var(--blue);border-color:#b8d8ec;">⇅</button>
+      <button class="add-btn" onclick="openModal()">+</button>
+    </div>
+    <div class="filterbar">
+      <div class="filter-row">
+        <div class="chip active" onclick="setFilter('all',this)">All</div>
+        <div class="chip" onclick="setFilter('hk',this)">🇭🇰 HK Stores</div>
+        <div class="chip" onclick="setFilter('costco',this)">Costco SZ</div>
+        <div class="chip" onclick="setFilter('sams',this)">Sam's SZ</div>
+        <div class="chip" onclick="setFilter('hkd',this)">HKD only</div>
+        <div class="chip" onclick="setFilter('cny',this)">CNY only</div>
+        <div class="chip chip-live" onclick="setFilter('live',this)">🔴 Live HK</div>
+        <div class="chip chip-basket" onclick="setFilter('basket',this)">🧺 Basket</div>
+        <div class="chip chip-clean" onclick="setFilter('clean',this)">🧹 Cleanup</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="statsbar">
+  <div class="stat"><div class="stat-num" id="sTotal">0</div><div class="stat-label">Items</div></div>
+  <div class="stat-div"></div>
+  <div class="stat"><div class="stat-num" id="sHK">0</div><div class="stat-label">HK Stores</div></div>
+  <div class="stat-div"></div>
+  <div class="stat"><div class="stat-num" id="sCostco">0</div><div class="stat-label">Costco SZ</div></div>
+  <div class="stat-div"></div>
+  <div class="stat"><div class="stat-num" id="sSams">0</div><div class="stat-label">Sam's SZ</div></div>
+</div>
+
+<!-- SCAN -->
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleScanImage(event)">
+<input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleScanImage(event)">
+<div class="modal-overlay" id="scanOverlay" onclick="handleScanOverlay(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📷 Scan Price Tag</div>
+    <div id="scanPreviewWrap" style="display:none;margin-bottom:14px;">
+      <img id="scanPreview" style="width:100%;border-radius:12px;max-height:220px;object-fit:cover;">
+    </div>
+    <div id="scanStatus" class="scan-status">Take a photo of a price tag or receipt</div>
+    <div id="scanResults" style="display:none;">
+      <div class="scan-found-label">Found items — tap to add:</div>
+      <div id="scanItems"></div>
+    </div>
+    <div class="modal-btns" style="margin-top:14px;">
+      <button class="btn-cancel" onclick="closeScan()">Close</button>
+      <button class="btn-save" style="flex:1;" onclick="triggerGallery()">🖼️ Gallery</button>
+      <button class="btn-save" style="flex:1;" onclick="triggerCamera()">📷 Camera</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP -->
+<div class="modal-overlay" id="backupOverlay" onclick="handleBackupOverlay(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Backup &amp; Transfer</div>
+    <p style="font-size:13px;color:var(--text-mid);margin-bottom:16px;line-height:1.5;">Moving to a new phone? Export your data here, then import it on the new device.</p>
+    <div style="margin-bottom:18px;">
+      <div style="font-size:11px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Step 1 - On your OLD phone</div>
+      <button class="btn-save" style="width:100%;margin-bottom:8px;" onclick="exportData()">Export &amp; Copy to Clipboard</button>
+      <button class="btn-cancel" style="width:100%;" onclick="downloadData()">Download Backup File</button>
+    </div>
+    <div style="margin-bottom:14px;">
+      <div style="font-size:11px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Step 2 - On your NEW phone</div>
+      <textarea id="importBox" placeholder="Paste your backup data here..." style="width:100%;height:80px;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font-family:monospace;font-size:12px;color:var(--text);outline:none;resize:vertical;-webkit-appearance:none;"></textarea>
+      <button class="btn-save" style="width:100%;margin-top:8px;" onclick="importData()">Import Data</button>
+    </div>
+    <div id="backupStatus" style="font-size:12px;text-align:center;min-height:18px;color:var(--green);"></div>
+    <div class="modal-btns" style="margin-top:8px;">
+      <button class="btn-cancel" style="flex:1;" onclick="closeBackup()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT -->
+<div class="modal-overlay" id="overlay" onclick="handleOverlay(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">Add Item</div>
+    <div class="form-group"><label>Item Name</label><input type="text" id="fItem" placeholder="e.g. Carrots"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantity</label><input type="text" id="fQty" placeholder="e.g. 500g, 2pcs, 1kg"></div>
+      <div class="form-group"><label>Currency</label><select id="fCurrency"><option value="HKD">HKD</option><option value="CNY">CNY (¥)</option><option value="EUR">EUR (€)</option><option value="CAD">CAD (C$)</option></select></div>
+    </div>
+    <div class="form-group"><label>Price</label><input type="number" id="fPrice" placeholder="0.00" step="0.01" min="0"></div>
+    <div class="form-group"><label>Store</label>
+      <select id="fStore">
+        <option>PARKnSHOP</option><option>Wellcome</option><option>Taste</option>
+        <option>Sweet Decorations</option><option>DS Groceries</option>
+        <option>DON DON DONKI</option><option>Green (HK)</option><option>PrizeMart</option>
+        <option>Shop Easy Superstore (Indian)</option>
+        <option>Costco Shenzhen</option><option>Sam's Club Shenzhen</option><option>Other</option>
+      </select>
+    </div>
+    <div class="hint-text">💡 Tip: use "500g", "1kg", "2pcs", "1L" for best price comparison</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var RATES_TO_HKD = { HKD:1, CNY:1.15, EUR:9.14, CAD:5.52 };
+var CURRENCY_SYMBOLS = { HKD:'HK$', CNY:'\u00a5', EUR:'\u20ac', CAD:'C$' };
+// Try to refresh rates live (falls back to hardcoded if offline)
+function refreshRates() {
+  fetch('https://api.frankfurter.app/latest?base=HKD&symbols=CNY,EUR,CAD')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if (d && d.rates) {
+        if (d.rates.CNY) RATES_TO_HKD.CNY = 1/d.rates.CNY;
+        if (d.rates.EUR) RATES_TO_HKD.EUR = 1/d.rates.EUR;
+        if (d.rates.CAD) RATES_TO_HKD.CAD = 1/d.rates.CAD;
+        if (typeof render==='function') render();
       }
-      input[type="number"]::-webkit-inner-spin-button,
-      input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-      input[type="number"] { -moz-appearance: textfield; }
-      input:focus, select:focus, button:focus { outline: none; }
-    </style>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+    })
+    .catch(function(){ /* keep fallback rates */ });
+}
+var OPW_PROXY = 'https://opw-proxy-red.vercel.app/api/prices';
+
+var SEED = [
+  {item:'White vinegar',qty:'500ml',currency:'HKD',price:12.9,store:'PARKnSHOP'},
+  {item:'Citric acid',qty:'30g',currency:'HKD',price:8.1,store:'Sweet Decorations'},
+  {item:'Carrots',qty:'500g',currency:'HKD',price:8.9,store:'Wellcome'},
+  {item:'Carrots, Australian',qty:'1kg',currency:'HKD',price:13.0,store:'Wellcome'},
+  {item:'Carrots, Australian',qty:'1kg',currency:'HKD',price:14.9,store:'Taste'},
+  {item:'Carrots',qty:'1kg',currency:'HKD',price:10.9,store:'Taste'},
+  {item:'Celery',qty:'1pc',currency:'HKD',price:13.9,store:'Wellcome'},
+  {item:'Cucumbers',qty:'2pcs',currency:'HKD',price:12.9,store:'Wellcome'},
+  {item:'Cucumbers',qty:'per lb',currency:'HKD',price:19.9,store:'Taste'},
+  {item:'Shallots',qty:'190g',currency:'HKD',price:9.9,store:'Wellcome'},
+  {item:'Onions',qty:'2pcs',currency:'HKD',price:10.0,store:'Wellcome'},
+  {item:'Avocados',qty:'4pcs',currency:'HKD',price:29.5,store:'Wellcome'},
+  {item:'Beef slices',qty:'200g',currency:'HKD',price:28.0,store:'DS Groceries'},
+  {item:'Crab sticks',qty:'600g',currency:'CNY',price:52.9,store:'Costco Shenzhen'},
+  {item:'Asparagus',qty:'600g',currency:'CNY',price:25.9,store:'Costco Shenzhen'},
+  {item:'Mushrooms, white',qty:'460g',currency:'CNY',price:9.9,store:'Costco Shenzhen'},
+  {item:'Nuts, mix, salted',qty:'1.13kg',currency:'CNY',price:99.9,store:'Costco Shenzhen'},
+  {item:'Nuts, mix, unsalted',qty:'1.13kg',currency:'CNY',price:99.9,store:'Costco Shenzhen'},
+  {item:'Spinach',qty:'600g',currency:'CNY',price:18.9,store:'Costco Shenzhen'},
+  {item:'Spaghetti, bronze cut',qty:'4kg',currency:'CNY',price:76.9,store:'Costco Shenzhen'},
+  {item:'Chicken upper thigh',qty:'2.83kg',currency:'CNY',price:73.3,store:'Costco Shenzhen'},
+  {item:'Beef brisket',qty:'1.66kg',currency:'CNY',price:165.8,store:'Costco Shenzhen'},
+  {item:'Toothpaste, Sensodyne',qty:'720g',currency:'CNY',price:125.9,store:'Costco Shenzhen'},
+  {item:'Avocados',qty:'6pcs',currency:'CNY',price:49.9,store:'Costco Shenzhen'},
+  {item:'Cucumbers',qty:'1.2kg',currency:'CNY',price:12.9,store:'Costco Shenzhen'},
+  {item:'Honey, Cranberry Australian',qty:'2kg',currency:'CNY',price:79.9,store:'Costco Shenzhen'},
+  {item:'Seaweed',qty:'1.7kg',currency:'CNY',price:69.9,store:'Costco Shenzhen'},
+  {item:'Cheese, Dubliner',qty:'792g',currency:'CNY',price:95.9,store:'Costco Shenzhen'},
+  {item:'Eggs, Tiansheng rangeland',qty:'30pcs',currency:'CNY',price:18.9,store:'Costco Shenzhen'},
+  {item:'Kimchi',qty:'1.17L',currency:'CNY',price:32.5,store:'Costco Shenzhen'},
+  {item:'Shaving gel',qty:'510g',currency:'CNY',price:99.9,store:'Costco Shenzhen'},
+  {item:'Wine, cooking Huadiao',qty:'2.15L',currency:'CNY',price:29.9,store:'Costco Shenzhen'},
+  {item:'Tomatoes, peeled cans',qty:'3.2kg',currency:'CNY',price:85.9,store:'Costco Shenzhen'},
+  {item:'Ketchup',qty:'1.25kg',currency:'CNY',price:25.9,store:'Costco Shenzhen'},
+  {item:'Ham, smoked',qty:'600g',currency:'CNY',price:55.9,store:'Costco Shenzhen'},
+  {item:'Cold cuts',qty:'420g',currency:'CNY',price:79.9,store:'Costco Shenzhen'},
+  {item:'Bacon, smoked',qty:'907g',currency:'CNY',price:59.9,store:'Costco Shenzhen'},
+  {item:'Lettuce',qty:'800g',currency:'CNY',price:9.9,store:'Costco Shenzhen'},
+  {item:'Carrots',qty:'1.2kg',currency:'CNY',price:10.9,store:'Costco Shenzhen'},
+  {item:'Tomatoes, cherry',qty:'907g',currency:'CNY',price:29.6,store:'Costco Shenzhen'},
+  {item:'Oranges, papa',qty:'3.2kg',currency:'CNY',price:36.9,store:'Costco Shenzhen'},
+  {item:'Mandarin, seedless Orah',qty:'2.5kg',currency:'CNY',price:39.9,store:'Costco Shenzhen'},
+  {item:'Cheese slices, Jarlsberg',qty:'600g',currency:'CNY',price:99.9,store:'Costco Shenzhen'},
+  {item:'Eggs, Tiansheng fresh (antibiotic-free)',qty:'30pcs',currency:'CNY',price:22.9,store:'Costco Shenzhen'},
+  {item:'Olive oil, Olivoila EVOO',qty:'3L',currency:'CNY',price:179.7,store:'Costco Shenzhen'},
+  {item:'Olive oil, KS Spanish EVOO',qty:'3L',currency:'CNY',price:179.9,store:'Costco Shenzhen'},
+  {item:'Olive oil, La Espa\u00f1ola EVOO',qty:'5L',currency:'CNY',price:232.9,store:'Costco Shenzhen'},
+  {item:'Balsamic Vinegar',qty:'1L',currency:'CNY',price:99.9,store:'Costco Shenzhen'},
+  {item:'Body wash, Dove refill',qty:'340ml',currency:'HKD',price:23.9,store:'DON DON DONKI'},
+  {item:'Spring onions',qty:'70g',currency:'HKD',price:4.9,store:'PARKnSHOP'},
+  {item:'Butter',qty:'454g',currency:'HKD',price:49.5,store:'Sweet Decorations'},
+  {item:'Cream, whipping',qty:'200ml',currency:'HKD',price:22.0,store:'Sweet Decorations'},
+  {item:'Cream, whipping',qty:'1L',currency:'HKD',price:45.0,store:'Sweet Decorations'},
+  {item:'Parsley',qty:'1 pack',currency:'HKD',price:16.5,store:'PARKnSHOP'},
+  {item:'Rice, risotto',qty:'1kg',currency:'HKD',price:72.0,store:'PARKnSHOP'},
+  {item:'Spring onions',qty:'50g',currency:'HKD',price:8.0,store:'Wellcome'},
+  {item:'Ham, cooked slices',qty:'160g',currency:'HKD',price:39.0,store:'Taste'},
+  {item:'Eggs, Fresh XL',qty:'10pcs',currency:'HKD',price:23.0,store:'Wellcome'},
+  {item:'Eggs, Fresh XL (promo)',qty:'10pcs',currency:'HKD',price:12.5,store:'Wellcome'},
+  {item:'Toothpaste, Oral-B Sensitivity & Gum',qty:'90g',currency:'HKD',price:10.0,store:'Green (HK)'},
+  {item:'Ham, Iberico',qty:'???',currency:'CNY',price:79.9,store:"Sam's Club Shenzhen"},
+  {item:'Fish & beef balls',qty:'???',currency:'CNY',price:59.9,store:"Sam's Club Shenzhen"},
+  {item:'Eggs',qty:'30pcs',currency:'CNY',price:22.9,store:"Sam's Club Shenzhen"},
+  {item:'Mushrooms, white',qty:'700g',currency:'CNY',price:15.9,store:"Sam's Club Shenzhen"},
+  {item:'Sugar, caster',qty:'1.5kg',currency:'CNY',price:14.9,store:"Sam's Club Shenzhen"},
+  {item:'Milk',qty:'6L',currency:'CNY',price:59.9,store:"Sam's Club Shenzhen"},
+  {item:'Toilet paper',qty:'24pcs',currency:'CNY',price:49.9,store:"Sam's Club Shenzhen"},
+  {item:'Limes',qty:'3kg',currency:'CNY',price:33.9,store:"Sam's Club Shenzhen"},
+  {item:'Lemon',qty:'1.36kg',currency:'CNY',price:31.6,store:"Sam's Club Shenzhen"},
+  {item:'Soy sauce',qty:'1.6L',currency:'CNY',price:23.8,store:"Sam's Club Shenzhen"},
+  {item:'Sesame seeds',qty:'480g',currency:'CNY',price:25.9,store:"Sam's Club Shenzhen"},
+  {item:'Beef brisket',qty:'5.206kg',currency:'CNY',price:488.32,store:"Sam's Club Shenzhen"},
+  {item:'Lamb chops, seasoned',qty:'12pcs',currency:'CNY',price:154.9,store:"Sam's Club Shenzhen"},
+  {item:'Olive oil, I.MM EVOO',qty:'3L',currency:'CNY',price:139.9,store:"Sam's Club Shenzhen"},
+  {item:'Carrots',qty:'1kg',currency:'CNY',price:11.9,store:"Sam's Club Shenzhen"},
+  {item:'Nuts, mix, salted',qty:'1.1kg',currency:'CNY',price:105.9,store:"Sam's Club Shenzhen"}
+];
+
+// ── Unit parsing ──
+function parseQty(s) {
+  if (!s || s==='???' || s==='—') return null;
+  s = s.toLowerCase().trim();
+  var m;
+  m = s.match(/^([\d.]+)\s*[x\xd7]\s*([\d.]+)\s*(g|kg|ml|l|pcs?|pc|lb)?/);
+  if (m) return norm(parseFloat(m[1])*parseFloat(m[2]), m[3]||'unit');
+  m = s.match(/^per\s*(lb|kg|g|ml|l)/);
+  if (m) return norm(1, m[1]);
+  m = s.match(/([\d.]+)\s*(g|kg|ml|l|lb|pcs?|pc|pieces?|pack|each)/);
+  if (m) return norm(parseFloat(m[1]), m[2]);
+  m = s.match(/^([\d.]+)/);
+  if (m) return norm(parseFloat(m[1]), 'pc');
+  return null;
+}
+function norm(amt, u) {
+  u = (u||'').toLowerCase().replace(/s$/,'');
+  if (u==='g') return {amount:amt/1000,unit:'kg'};
+  if (u==='kg') return {amount:amt,unit:'kg'};
+  if (u==='ml') return {amount:amt/1000,unit:'L'};
+  if (u==='l') return {amount:amt,unit:'L'};
+  if (u==='lb') return {amount:amt*0.4536,unit:'kg'};
+  if (u==='pc'||u==='pcs'||u==='piece'||u==='each') return {amount:amt,unit:'pc'};
+  return {amount:amt,unit:u||'unit'};
+}
+function ppu(item) {
+  var p = parseQty(item.qty);
+  if (!p||p.amount===0) return null;
+  return {ppu:item.price/p.amount, unit:p.unit};
+}
+function toHKD(price, cur) { var r = RATES_TO_HKD[cur]; return r ? price*r : price; }
+function fmtPPU(v, unit, cur) {
+  var sym = CURRENCY_SYMBOLS[cur] || cur+' ';
+  return sym+(v<10?v.toFixed(2):v.toFixed(1))+'/'+unit;
+}
+
+// ── State ──
+var items=[], activeFilter='all', editIdx=null, scanResults=[];
+var sortMode = localStorage.getItem('freshket_sort') || 'default';
+function setSort(mode) { sortMode=mode; localStorage.setItem('freshket_sort', mode); render(); }
+var opwData=null, opwLoading=false, liveQ='';
+
+// ── Dates & price history ──
+// Items added before dates were tracked carry a timestamp in their id.
+function itemTime(it) {
+  if (it.date) { var d=Date.parse(it.date); if (!isNaN(d)) return d; }
+  if (typeof it.id==='number' && it.id>1500000000000) return it.id;
+  return null;
+}
+function fmtAge(ts) {
+  if (!ts) return '';
+  var days=Math.floor((Date.now()-ts)/86400000);
+  if (days<=0) return 'today';
+  if (days===1) return 'yesterday';
+  if (days<14) return days+' days ago';
+  if (days<60) return Math.round(days/7)+' weeks ago';
+  if (days<365) return Math.round(days/30)+' months ago';
+  var y=Math.floor(days/365);
+  return y===1?'a year ago':y+' years ago';
+}
+function fmtDay(ts) {
+  if (!ts) return '';
+  var d=new Date(ts);
+  var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear();
+}
+// Push the superseded price onto the item's history (newest last, capped)
+function withHistory(old, next) {
+  var hist=(old.history||[]).slice();
+  if (old.price!==next.price || old.currency!==next.currency || (old.qty||'')!==(next.qty||'')) {
+    hist.push({price:old.price, currency:old.currency, qty:old.qty||'', date:itemTime(old)||Date.now()});
+    if (hist.length>12) hist=hist.slice(hist.length-12);
+  }
+  return hist;
+}
+// Trend vs the most recent superseded price, normalised per unit in HKD
+function trendOf(it) {
+  var hist=it.history||[]; if (!hist.length) return null;
+  var prev=hist[hist.length-1];
+  var pNow=ppu(it), pOld=ppu({price:prev.price, qty:prev.qty});
+  var now, before;
+  if (pNow && pOld) { now=toHKD(pNow.ppu,it.currency); before=toHKD(pOld.ppu,prev.currency); }
+  else { now=toHKD(it.price,it.currency); before=toHKD(prev.price,prev.currency); }
+  if (!before) return null;
+  var pct=Math.round(((now-before)/before)*100);
+  if (pct===0) return null;
+  return {pct:pct, up:pct>0, prev:prev};
+}
+
+function stype(store) {
+  if (!store) return 'hk';
+  var s=store.toLowerCase();
+  if (s.includes('costco')) return 'costco';
+  if (s.includes("sam's")||s.includes('sams')) return 'sams';
+  return 'hk';
+}
+
+function init() {
+  var saved=localStorage.getItem('freshket_v4');
+  items = saved ? JSON.parse(saved) : SEED.map(function(d,i){return Object.assign({},d,{id:i});});
+  if (!saved) save();
+  render();
+}
+function save() { localStorage.setItem('freshket_v4',JSON.stringify(items)); }
+
+function setFilter(f,el) {
+  activeFilter=f;
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');
+  render();
+}
+
+function getFiltered() {
+  var q=document.getElementById('search').value.toLowerCase().trim();
+  return items.filter(function(it) {
+    var t=stype(it.store);
+    var mf=activeFilter==='all'||activeFilter===t||(activeFilter==='hkd'&&it.currency==='HKD')||(activeFilter==='cny'&&it.currency==='CNY');
+    var mq=!q||it.item.toLowerCase().includes(q)||(it.store||'').toLowerCase().includes(q)||(it.qty||'').toLowerCase().includes(q);
+    return mf&&mq;
+  });
+}
+
+
+// Convert OPW live items matching query into tracker-compatible format
+function getLiveMatches(query) {
+  if (!opwData || !query || query.length < 2) return [];
+  var q = query.toLowerCase();
+  var results = [];
+  opwData.forEach(function(prod) {
+    var name = (prod.name && prod.name.en) ? prod.name.en : '';
+    var brand = (prod.brand && prod.brand.en) ? prod.brand.en : '';
+    if (!name.toLowerCase().includes(q) && !brand.toLowerCase().includes(q)) return;
+    var prices = prod.prices || [];
+    prices.forEach(function(entry) {
+      var storeName = STORE_NAMES[entry.supermarketCode] || entry.supermarketCode;
+      var price = parseFloat(entry.price);
+      if (isNaN(price)) return;
+      // Extract qty from product name (e.g. "Butter 454g" -> "454g")
+      var qtyMatch = name.match(/([\d.]+\s*(?:g|kg|ml|l|pcs?|pc))/i);
+      var qty = qtyMatch ? qtyMatch[1] : '';
+      // Find offer
+      var offer = '';
+      if (prod.offers) prod.offers.forEach(function(o) {
+        if (o.supermarketCode === entry.supermarketCode && o.en) offer = o.en;
+      });
+      results.push({
+        item: name,
+        qty: qty,
+        currency: 'HKD',
+        price: price,
+        store: storeName,
+        _live: true,
+        _brand: brand,
+        _offer: offer
+      });
+    });
+  });
+  return results;
+}
+
+function render() {
+  var q=document.getElementById('search').value.trim();
+  var content=document.getElementById('content');
+  var hkN=items.filter(function(i){return stype(i.store)==='hk';}).length;
+  var czN=items.filter(function(i){return stype(i.store)==='costco';}).length;
+  var szN=items.filter(function(i){return stype(i.store)==='sams';}).length;
+  document.getElementById('sTotal').textContent=items.length;
+  document.getElementById('sHK').textContent=hkN;
+  document.getElementById('sCostco').textContent=czN;
+  document.getElementById('sSams').textContent=szN;
+
+  if (activeFilter==='live') { renderLive(content); return; }
+  if (activeFilter==='basket') { renderBasket(content); return; }
+  if (activeFilter==='clean') { renderCleanup(content); return; }
+
+  // Auto-fetch OPW data in background so it's ready for searches
+  if (!opwData && !opwLoading) fetchOPW();
+
+  var filtered=getFiltered();
+  if (q.length>0) {
+    // Merge live OPW results into comparison if available
+    var liveItems = getLiveMatches(q);
+    var merged = filtered.concat(liveItems);
+    if (!merged.length) {
+      content.innerHTML='<div class="empty"><div class="empty-emoji">🥦</div><p>No items found.<br>Try a different search.</p></div>';
+      return;
+    }
+    renderComparison(merged,q,content,liveItems.length);
+  } else {
+    if (!filtered.length) {
+      content.innerHTML='<div class="empty"><div class="empty-emoji">🥦</div><p>No items found.<br>Try a different search.</p></div>';
+      return;
+    }
+    renderBrowse(filtered,content);
+  }
+}
+
+// ── Comparison ──
+// Group name: drop anything in brackets, keep the part before the first comma
+function groupKey(name) {
+  return (name||'').toLowerCase()
+    .replace(/\([^)]*\)/g,' ')
+    .split(',')[0]
+    .replace(/[^a-z0-9 ]/g,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+function renderComparison(filtered,q,content,liveCount) {
+  var groups={};
+  filtered.forEach(function(it) {
+    var k=groupKey(it.item);
+    if (!groups[k]) groups[k]=[];
+    groups[k].push(it);
+  });
+  var localCount = filtered.length - (liveCount||0);
+  var html='<div class="results-meta">'+localCount+' saved'+(liveCount?' + '+liveCount+' live':'')+' result'+(filtered.length!==1?'s':'')+' for "<strong>'+q+'</strong>" &middot; ranked by HK$ value</div>';
+  Object.keys(groups).forEach(function(key) {
+    var gi=groups[key]; if (!gi.length) return;
+    var wp=gi.map(function(it) {
+      var p=ppu(it);
+      var raw=p?p.ppu:null, hkd=raw!==null?toHKD(raw,it.currency):null;
+      return {item:it,raw:raw,hkd:hkd,unit:p?p.unit:null};
+    });
+    var wv=wp.filter(function(x){return x.hkd!==null;}).sort(function(a,b){return a.hkd-b.hkd;});
+    var wo=wp.filter(function(x){return x.hkd===null;});
+    // Only entries measured in the SAME unit can be ranked against each other.
+    // Pick the unit most entries share; the rest are listed after, unranked.
+    var byUnit={};
+    wv.forEach(function(x){ (byUnit[x.unit]=byUnit[x.unit]||[]).push(x); });
+    var unitNames=Object.keys(byUnit);
+    var primaryUnit=null;
+    unitNames.forEach(function(u){
+      if (primaryUnit===null) { primaryUnit=u; return; }
+      var a=byUnit[u].length, b=byUnit[primaryUnit].length;
+      if (a>b) primaryUnit=u;
+      else if (a===b) { var rank={kg:3,L:2,pc:1}; if ((rank[u]||0)>(rank[primaryUnit]||0)) primaryUnit=u; }
+    });
+    var main = primaryUnit!==null ? byUnit[primaryUnit] : [];
+    var others = wv.filter(function(x){ return x.unit!==primaryUnit; })
+                   .sort(function(a,b){ return a.unit===b.unit ? a.hkd-b.hkd : (a.unit<b.unit?-1:1); });
+    others.forEach(function(x){ x._offUnit=true; });
+    var sorted=main.concat(others, wo);
+    var bestH=main.length>0?main[0].hkd:null, worstH=main.length>1?main[main.length-1].hkd:null;
+    var mixedUnits=unitNames.length>1;
+    var title=gi.length===1?gi[0].item:(q.charAt(0).toUpperCase()+q.slice(1));
+    html+='<div class="comparison-header"><div class="comparison-title">'+title+'</div><div class="comparison-subtitle">'+gi.length+' result'+(gi.length!==1?'s':'')+'</div></div>';
+    if (mixedUnits) html+='<div class="unit-warn">\u26a0 Ranked per '+primaryUnit+'. Entries measured differently are listed below, unranked \u2014 fix their quantity to compare them.</div>';
+    html+='<div class="comparison-card">';
+    sorted.forEach(function(e,i) {
+      var it=e.item, t=stype(it.store), sym=CURRENCY_SYMBOLS[it.currency]||it.currency+' ';
+      var isBest=!e._offUnit&&e.hkd!==null&&e.hkd===bestH&&main.length>1;
+      var rk='';
+      if (e.hkd!==null&&!e._offUnit) { rk=i===0?'<div class="rank-badge rank-1">🥇</div>':i===1?'<div class="rank-badge rank-2">2</div>':i===2?'<div class="rank-badge rank-3">3</div>':'<div class="rank-badge rank-other">'+(i+1)+'</div>'; }
+      else rk='<div class="rank-badge rank-other">—</div>';
+      var ppuStr='—', equiv='';
+      if (e.raw!==null&&e.unit) { ppuStr=fmtPPU(e.raw,e.unit,it.currency); if (it.currency!=='HKD'&&e.hkd!==null) equiv='\u2248 HK$'+(e.hkd<10?e.hkd.toFixed(2):e.hkd.toFixed(1))+'/'+e.unit; }
+      var bar='';
+      if (!e._offUnit&&e.hkd!==null&&bestH!==null&&worstH!==null&&worstH!==bestH) {
+        var pct=Math.round(((worstH-e.hkd)/(worstH-bestH))*100);
+        var lbl=isBest?'✓ Best value':(Math.round(((e.hkd-bestH)/bestH)*100)+'% more than best');
+        bar='<div class="savings-bar-wrap"><div class="savings-bar"><div class="savings-bar-fill'+(pct<30?' expensive':'')+'" style="width:'+Math.max(pct,4)+'%"></div></div><div class="savings-label">'+lbl+'</div></div>';
+      }
+      var isLive = it._live || false;
+      var idx = isLive ? -1 : items.indexOf(it);
+      html+='<div><div class="comp-row"'+(isLive?'':' onclick="toggleCard('+idx+')"')+'>';
+      html+=rk+'<div class="store-dot dot-'+t+'"></div>';
+      html+='<div class="comp-main"><div class="comp-store">'+it.store+(isLive?'<span class="live-tag">LIVE</span>':'')+'</div><div class="comp-qty">'+it.item+(it._brand?' · '+it._brand:'')+' · '+(it.qty||'?')+'</div>';
+      if (it._offer) html+='<div class="comp-equiv" style="color:var(--orange);">🏷 '+it._offer+'</div>';
+      if (equiv) html+='<div class="comp-equiv">'+equiv+'</div>';
+      if (e._offUnit) html+='<div class="comp-equiv" style="color:var(--text-dim);">not comparable — priced per '+e.unit+'</div>';
+      if (!isLive) {
+        var cts=itemTime(it), ctr=trendOf(it);
+        var meta=[];
+        if (cts) meta.push(fmtAge(cts));
+        if (ctr) meta.push('<span class="'+(ctr.up?'trend-up':'trend-down')+'">'+(ctr.up?'▲':'▼')+' '+Math.abs(ctr.pct)+'% vs '+(CURRENCY_SYMBOLS[ctr.prev.currency]||'')+Number(ctr.prev.price).toFixed(2)+'</span>');
+        if (meta.length) html+='<div class="comp-age">'+meta.join(' · ')+'</div>';
+      }
+      html+='</div><div class="comp-prices">'+(isBest?'<div class="best-badge">Best</div>':'')+
+        '<div class="comp-unit-price'+(isBest?' best':'')+'">'+ppuStr+'</div>'+
+        '<div class="comp-total-price">'+sym+it.price.toFixed(2)+' · '+(it.qty||'?')+'</div></div>';
+      if (isLive) html+='<button class="live-save-btn" style="margin-left:8px;" data-name="'+it.item.replace(/"/g,'&amp;quot;')+'" data-store="'+it.store.replace(/"/g,'&amp;quot;')+'" data-price="'+it.price+'" onclick="event.stopPropagation();saveLiveItem(this)">+ Save</button>';
+      html+='</div>'+bar+'</div>';
+    });
+    html+='</div>';
+  });
+  content.innerHTML=html;
+}
+
+// ── Browse ──
+function renderBrowse(filtered,content) {
+  var byStore={};
+  filtered.forEach(function(it){var s=it.store||'Unknown';if(!byStore[s])byStore[s]=[];byStore[s].push(it);});
+  var order=['PARKnSHOP','Wellcome','Taste','Sweet Decorations','DS Groceries','DON DON DONKI','Green (HK)','PrizeMart','Shop Easy Superstore (Indian)','Costco Shenzhen',"Sam's Club Shenzhen"];
+  var stores=Object.keys(byStore).sort(function(a,b){var ai=order.indexOf(a),bi=order.indexOf(b);return(ai<0?99:ai)-(bi<0?99:bi);});
+  var icons={'PARKnSHOP':'🏪','Wellcome':'🛒','Taste':'🍽️','Sweet Decorations':'🧁','DS Groceries':'🥩','DON DON DONKI':'🎌','Green (HK)':'🌿','PrizeMart':'🏷️','Shop Easy Superstore (Indian)':'🫚','Costco Shenzhen':'🏬',"Sam's Club Shenzhen":'🏪'};
+  var html='<div class="results-meta browse-meta"><span>'+filtered.length+' item'+(filtered.length!==1?'s':'')+'</span>';
+  html+='<select class="sort-sel" onchange="setSort(this.value)">';
+  [['default','Sort: As added'],['name','Sort: Name A–Z'],['unit','Sort: Best value'],['price','Sort: Price low–high']].forEach(function(o){
+    html+='<option value="'+o[0]+'"'+(sortMode===o[0]?' selected':'')+'>'+o[1]+'</option>';
+  });
+  html+='</select></div>';
+  stores.forEach(function(store) {
+    var si=byStore[store].slice(), t=stype(store), ic=icons[store]||(t==='hk'?'🇭🇰':'🇨🇳');
+    if (sortMode==='name') {
+      si.sort(function(a,b){ return (a.item||'').localeCompare(b.item||''); });
+    } else if (sortMode==='price') {
+      si.sort(function(a,b){ return toHKD(a.price,a.currency)-toHKD(b.price,b.currency); });
+    } else if (sortMode==='unit') {
+      si.sort(function(a,b){
+        var pa=ppu(a), pb=ppu(b);
+        var va=pa?toHKD(pa.ppu,a.currency):Infinity;
+        var vb=pb?toHKD(pb.ppu,b.currency):Infinity;
+        return va-vb;
+      });
+    }
+    html+='<div class="section-header"><div class="section-icon '+t+'">'+ic+'</div><div class="section-name">'+store+'</div><div class="section-count">'+si.length+'</div></div>';
+    si.forEach(function(it) {
+      var idx=items.indexOf(it), sym=CURRENCY_SYMBOLS[it.currency]||it.currency+' ', p=ppu(it), ps=p?fmtPPU(p.ppu,p.unit,it.currency):null;
+      html+='<div class="item-card" data-type="'+t+'" data-idx="'+idx+'" onclick="toggleCard('+idx+')">';
+      html+='<div class="card-top"><div class="item-name">'+it.item+'</div><div class="item-price-col"><div class="item-price">'+sym+it.price.toFixed(2)+'</div>'+(ps?'<div class="item-unit">'+ps+'</div>':'')+'</div></div>';
+      var ts=itemTime(it), tr=trendOf(it);
+      html+='<div class="item-meta"><span class="store-chip '+t+'">'+store+'</span><span class="qty-text">'+(it.qty||'—')+'</span>';
+      if (ts) html+='<span class="age-chip">'+fmtAge(ts)+'</span>';
+      if (tr) html+='<span class="trend-chip '+(tr.up?'up':'down')+'">'+(tr.up?'▲':'▼')+' '+Math.abs(tr.pct)+'%</span>';
+      html+='</div>';
+      html+='<div class="card-expanded"><div class="exp-row"><span>Currency</span><span>'+it.currency+'</span></div><div class="exp-row"><span>Quantity</span><span>'+(it.qty||'—')+'</span></div>'+(ps?'<div class="exp-row"><span>Price per unit</span><span>'+ps+'</span></div>':'');
+      if (ts) html+='<div class="exp-row"><span>Price noted</span><span>'+fmtDay(ts)+'</span></div>';
+      if (it.history&&it.history.length) {
+        html+='<div class="hist-wrap"><div class="hist-title">Price history</div>';
+        it.history.slice().reverse().forEach(function(hx){
+          var hs=CURRENCY_SYMBOLS[hx.currency]||hx.currency+' ';
+          html+='<div class="hist-row"><span>'+(hx.date?fmtDay(hx.date):'earlier')+'</span><span>'+hs+Number(hx.price).toFixed(2)+(hx.qty?' · '+hx.qty:'')+'</span></div>';
+        });
+        html+='</div>';
+      }
+      html+='<div class="card-actions"><button class="act-btn edit-btn" onclick="event.stopPropagation();editItem('+idx+')">✏️ Edit</button><button class="act-btn del-btn" onclick="event.stopPropagation();deleteItem('+idx+')">🗑 Delete</button></div></div></div>';
+    });
+  });
+  content.innerHTML=html;
+}
+
+function toggleCard(idx) {
+  var c=document.querySelector('[data-idx="'+idx+'"]'); if (!c) return;
+  var was=c.classList.contains('expanded');
+  document.querySelectorAll('.item-card.expanded').forEach(function(x){x.classList.remove('expanded');});
+  if (!was) c.classList.add('expanded');
+}
+
+// ── Add/Edit Modal ──
+function openModal(edit) {
+  editIdx=(edit!==undefined)?edit:null;
+  document.getElementById('modalTitle').textContent=editIdx!==null?'Edit Item':'Add Item';
+  if (editIdx!==null) {
+    var it=items[editIdx];
+    document.getElementById('fItem').value=it.item;
+    document.getElementById('fQty').value=it.qty||'';
+    document.getElementById('fCurrency').value=it.currency;
+    document.getElementById('fPrice').value=it.price;
+    document.getElementById('fStore').value=it.store||'';
+  } else {
+    document.getElementById('fItem').value='';
+    document.getElementById('fQty').value='';
+    document.getElementById('fCurrency').value='HKD';
+    document.getElementById('fPrice').value='';
+    document.getElementById('fStore').value='PARKnSHOP';
+  }
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(function(){document.getElementById('fItem').focus();},350);
+}
+function closeModal() { document.getElementById('overlay').classList.remove('open'); editIdx=null; }
+function handleOverlay(e) { if (e.target===document.getElementById('overlay')) closeModal(); }
+function saveItem() {
+  var itm=document.getElementById('fItem').value.trim();
+  var qty=document.getElementById('fQty').value.trim();
+  var cur=document.getElementById('fCurrency').value;
+  var price=parseFloat(document.getElementById('fPrice').value);
+  var store=document.getElementById('fStore').value;
+  if (!itm||isNaN(price)||price<0) { document.getElementById('fItem').focus(); return; }
+  if (editIdx!==null) {
+    var prev=items[editIdx];
+    var next={item:itm,qty:qty,currency:cur,price:price,store:store};
+    var changed=(prev.price!==price||prev.currency!==cur||(prev.qty||'')!==qty);
+    items[editIdx]=Object.assign({},prev,next,
+      changed?{history:withHistory(prev,next), date:new Date().toISOString()}:{});
+  }
+  else {
+    var dup=findDuplicate(itm, store);
+    if (dup>-1) {
+      var old=items[dup];
+      var oldSym=CURRENCY_SYMBOLS[old.currency]||old.currency+' ';
+      var newSym=CURRENCY_SYMBOLS[cur]||'';
+      if (confirm('You already have "'+itm+'" at '+store+' for '+oldSym+old.price.toFixed(2)+'.\n\nUpdate it to '+newSym+price.toFixed(2)+' instead of adding a duplicate?')) {
+        items[dup]=Object.assign({},old,{qty:qty,currency:cur,price:price,history:withHistory(old,{qty:qty,currency:cur,price:price}),date:new Date().toISOString()});
+        save(); closeModal(); render();
+        return;
+      }
+    }
+    items.push({item:itm,qty:qty,currency:cur,price:price,store:store,id:Date.now(),date:new Date().toISOString()});
+  }
+  save(); closeModal(); render();
+}
+function editItem(idx) { openModal(idx); }
+function deleteItem(idx) {
+  if (!confirm('Delete "'+items[idx].item+'"?')) return;
+  items.splice(idx,1); save(); render();
+}
+
+// ── SCAN ──
+function openScan() {
+  document.getElementById('scanOverlay').classList.add('open');
+  document.getElementById('scanPreviewWrap').style.display='none';
+  document.getElementById('scanResults').style.display='none';
+  var st=document.getElementById('scanStatus');
+  st.className='scan-status'; st.textContent='Take a photo of a price tag or receipt';
+}
+function closeScan() { document.getElementById('scanOverlay').classList.remove('open'); }
+function handleScanOverlay(e) { if (e.target===document.getElementById('scanOverlay')) closeScan(); }
+function triggerCamera() { document.getElementById('cameraInput').click(); }
+function triggerGallery() { document.getElementById('galleryInput').click(); }
+function handleScanImage(event) {
+  var file=event.target.files[0]; if (!file) return;
+  var reader=new FileReader();
+  reader.onload=function(e) {
+    var full=e.target.result;
+    document.getElementById('scanPreview').src=full;
+    document.getElementById('scanPreviewWrap').style.display='block';
+    document.getElementById('scanResults').style.display='none';
+    var st=document.getElementById('scanStatus');
+    st.className='scan-status loading'; st.textContent='⏳ Compressing image…';
+
+    // Resize/compress via canvas before sending (receipts are tall, keep them readable)
+    var img=new Image();
+    img.onload=function() {
+      var maxDim=2600; // higher cap so small receipt text stays legible
+      var w=img.width, h=img.height;
+      if (w>maxDim || h>maxDim) {
+        if (w>h) { h=Math.round(h*maxDim/w); w=maxDim; }
+        else { w=Math.round(w*maxDim/h); h=maxDim; }
+      }
+      var canvas=document.createElement('canvas');
+      canvas.width=w; canvas.height=h;
+      var ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      var compressed=canvas.toDataURL('image/jpeg',0.92);
+      var b64=compressed.split(',')[1];
+      st.textContent='⏳ Analysing image…';
+      sendScan(b64,'image/jpeg',st);
+    };
+    img.onerror=function(){ st.className='scan-status error'; st.textContent='❌ Could not read image.'; };
+    img.src=full;
+  };
+  reader.readAsDataURL(file); event.target.value='';
+}
+
+function sendScan(b64,mime,st) {
+    fetch('https://opw-proxy-red.vercel.app/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64,mimeType:mime})})
+    .then(function(r){return r.json();})
+    .then(function(data) {
+      var parsed=[];
+      if (data.items && Array.isArray(data.items)) {
+        parsed = data.items;
+      } else if (data.content) {
+        var txt=''; data.content.forEach(function(b){if(b.type==='text')txt+=b.text;});
+        try { parsed=JSON.parse(txt.replace(/```json|```/g,'').trim()); } catch(err) { console.error(err); }
+      }
+      if (!Array.isArray(parsed)||!parsed.length) {
+        st.className='scan-status error';
+        if (data.error) st.textContent='❌ Error: '+data.error;
+        else st.textContent='❌ No items found. Try a clearer photo.';
+        console.error('Scan response:', data);
+        return;
+      }
+      st.className='scan-status'; st.textContent='✅ Found '+parsed.length+' item'+(parsed.length>1?'s':'')+' — edit then add';
+      // Normalise: fix ALL-CAPS names to Title Case, default store from first item
+      parsed.forEach(function(it){
+        it.item = tidyName(it.item||'');
+        if (!it.currency) it.currency='HKD';
+      });
+      scanResults=parsed;
+      renderScanRows();
+      document.getElementById('scanResults').style.display='block';
+    })
+    .catch(function(err){console.error(err);st.className='scan-status error';st.textContent='❌ Error. Please try again.';});
+}
+
+// Convert ALL CAPS or messy receipt names to clean Title Case
+function tidyName(name) {
+  if (!name) return '';
+  var letters = name.replace(/[^a-zA-Z]/g,'');
+  var upper = name.replace(/[^A-Z]/g,'');
+  // If mostly uppercase, convert to title case
+  if (letters.length>0 && upper.length/letters.length > 0.7) {
+    return name.toLowerCase().replace(/\b([a-z])/g, function(m,c){ return c.toUpperCase(); });
+  }
+  return name;
+}
+
+// ── Naming helpers ──
+// Lowercase a qualifier but preserve codes/acronyms (T65, XL, KS, EVOO, 2L)
+function softLower(s) {
+  return s.split(/\s+/).map(function(w){
+    if (/\d/.test(w)) return w;
+    if (w.length>1 && w===w.toUpperCase()) return w;
+    return w.toLowerCase();
+  }).join(' ');
+}
+
+// Flip "White vinegar" <-> "Vinegar, white"
+function rewordName(idx) {
+  var it = scanResults[idx]; if (!it) return;
+  var n = (it.item||'').trim();
+  if (!n) return;
+  if (n.indexOf(',') > -1) {
+    // Flip back: "Vinegar, white" -> "White vinegar"
+    var parts = n.split(',');
+    var base = parts[0].trim();
+    var rest = parts.slice(1).join(',').trim();
+    if (!rest) return;
+    it.item = rest.charAt(0).toUpperCase() + rest.slice(1) + ' ' + base.toLowerCase();
+  } else {
+    // "White vinegar" -> "Vinegar, white" (last real word becomes the base)
+    var words = n.split(/\s+/);
+    if (words.length < 2) return;
+    var isCode = function(w){ return /\d/.test(w) || (w.length>1 && w===w.toUpperCase()); };
+    var bi = words.length-1;
+    while (bi > 0 && isCode(words[bi])) bi--;  // skip trailing codes like T65, XL
+    var last = words[bi];
+    var front = words.filter(function(_,j){ return j!==bi; }).join(' ');
+    it.item = last.charAt(0).toUpperCase() + last.slice(1).toLowerCase() + ', ' + softLower(front);
+  }
+  renderScanRows();
+}
+
+// Collect the base names already used in the tracker (part before the comma)
+function knownBases() {
+  var map = {};
+  items.forEach(function(it){
+    var base = (it.item||'').split(',')[0].trim();
+    if (base && base.split(/\s+/).length <= 2) map[base.toLowerCase()] = base;
+  });
+  return map;
+}
+
+// Suggest the user's own naming convention for a scanned name
+function suggestName(name) {
+  if (!name) return null;
+  var n = name.trim();
+  if (n.indexOf(',') > -1) return null; // already in convention
+  var bases = knownBases();
+  var words = n.split(/\s+/);
+  if (words.length < 2) return null;
+  var clean = function(w){ return w.toLowerCase().replace(/[^a-z]/g,''); };
+
+  // Try two-word bases first (e.g. "Olive oil"), scanning from the end
+  for (var i = words.length-2; i >= 0; i--) {
+    var pair = clean(words[i])+' '+clean(words[i+1]);
+    if (bases[pair]) {
+      var rest2 = words.filter(function(_,j){ return j!==i && j!==i+1; }).join(' ').trim();
+      if (!rest2) return null;
+      if (!okQualifier(rest2)) return null;
+      var prop2 = bases[pair] + ', ' + softLower(rest2);
+      return prop2.toLowerCase()===n.toLowerCase() ? null : prop2;
+    }
+  }
+  // Then single-word bases
+  for (var k = words.length-1; k >= 0; k--) {
+    var w = clean(words[k]);
+    if (bases[w]) {
+      var rest = words.filter(function(_,j){ return j!==k; }).join(' ').trim();
+      if (!rest) return null;
+      var proposed = bases[w] + ', ' + softLower(rest);
+      if (!okQualifier(rest)) return null;
+      return proposed.toLowerCase()===n.toLowerCase() ? null : proposed;
+    }
+  }
+  return null;
+}
+
+// A qualifier that ends or starts with a joining word is a mangled split, not a name
+function okQualifier(rest) {
+  var r=(rest||'').trim().toLowerCase();
+  if (!r) return false;
+  if (/[&+/-]$/.test(r)) return false;
+  if (/^[&+/-]/.test(r)) return false;
+  if (/\b(and|or|with|of|the|in|for)$/.test(r)) return false;
+  return true;
+}
+
+function applySuggestion(idx, el) {
+  var s = el.getAttribute('data-s');
+  if (!s) return;
+  scanResults[idx].item = s;
+  renderScanRows();
+}
+
+// Update the suggestion chip in place (keeps keyboard focus)
+function refreshSuggest(inputEl, idx) {
+  var card = inputEl.closest('.scan-edit-card');
+  if (!card) return;
+  var chip = card.querySelector('.scan-suggest');
+  var sugg = suggestName(scanResults[idx].item);
+  if (sugg) {
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.className = 'scan-suggest';
+      card.insertBefore(chip, card.children[1]);
+    }
+    chip.setAttribute('data-s', sugg);
+    chip.innerHTML = '💡 Use your style: <strong>'+sugg+'</strong>';
+    chip.onclick = function(){ applySuggestion(idx, chip); };
+  } else if (chip) {
+    chip.remove();
+  }
+}
+
+// Find an existing item with the same name + store
+function findDuplicate(name, store) {
+  var n = (name||'').trim().toLowerCase();
+  var s = (store||'').trim().toLowerCase();
+  for (var i=0; i<items.length; i++) {
+    if ((items[i].item||'').trim().toLowerCase()===n && (items[i].store||'').trim().toLowerCase()===s) return i;
+  }
+  return -1;
+}
+
+function renderScanRows() {
+  var storeOpts = Array.from(document.getElementById('fStore').options).map(function(o){return o.value;});
+  var html='';
+  scanResults.forEach(function(it,i){
+    if (it._added) {
+      html+='<div class="scan-item-card" style="opacity:0.5;"><div class="scan-item-info"><div class="scan-item-name">'+it.item+'</div><div class="scan-item-detail">Added ✅</div></div></div>';
+      return;
+    }
+    // Build store dropdown
+    var storeSelect='<select class="scan-edit-store" data-i="'+i+'">';
+    var matched=false;
+    storeOpts.forEach(function(s){
+      var sel='';
+      if (it.store && (s.toLowerCase().includes(it.store.toLowerCase().split(' ')[0])||it.store.toLowerCase().includes(s.toLowerCase().split(' ')[0]))) { sel=' selected'; matched=true; }
+      storeSelect+='<option'+sel+'>'+s+'</option>';
+    });
+    storeSelect+='</select>';
+
+    var curSelect='<select class="scan-edit-cur" data-i="'+i+'">';
+    ['HKD','CNY','EUR','CAD'].forEach(function(c){
+      curSelect+='<option'+(it.currency===c?' selected':'')+'>'+c+'</option>';
+    });
+    curSelect+='</select>';
+
+    html+='<div class="scan-edit-card">';
+    html+='<div class="scan-edit-namerow">';
+    html+='<input class="scan-edit-name" data-i="'+i+'" value="'+(it.item||'').replace(/"/g,'&quot;')+'" placeholder="Item name">';
+    html+='<button class="scan-edit-flip" onclick="rewordName('+i+')" title="Flip to Noun, qualifier">⇄</button>';
+    html+='</div>';
+    var sugg = suggestName(it.item);
+    if (sugg) html+='<div class="scan-suggest" onclick="applySuggestion('+i+',this)" data-s="'+sugg.replace(/"/g,'&quot;')+'">💡 Use your style: <strong>'+sugg+'</strong></div>';
+    html+='<div class="scan-edit-row">';
+    html+='<input class="scan-edit-qty" data-i="'+i+'" value="'+(it.qty||'').replace(/"/g,'&quot;')+'" placeholder="Qty e.g. 500g">';
+    html+='<input class="scan-edit-price" data-i="'+i+'" type="number" step="0.01" value="'+(it.price||'')+'" placeholder="Price">';
+    html+=curSelect;
+    html+='</div>';
+    html+='<div class="scan-edit-row">'+storeSelect;
+    html+='<button class="scan-edit-add" onclick="commitScanItem('+i+')">+ Add</button>';
+    html+='<button class="scan-edit-skip" onclick="skipScanItem('+i+')">Skip</button>';
+    html+='</div>';
+    html+='</div>';
+  });
+  var remaining = scanResults.filter(function(x){return !x._added;}).length;
+  if (remaining>1) html+='<button class="btn-save" style="width:100%;margin-top:6px;" onclick="commitAllScan()">+ Add All Remaining ('+remaining+')</button>';
+  html+='<div class="scan-add-hint">Edit names to your style (e.g. "Vinegar, white") before adding</div>';
+  document.getElementById('scanItems').innerHTML=html;
+
+  // Wire up live edits back into scanResults
+  document.querySelectorAll('.scan-edit-name').forEach(function(el){
+    el.oninput=function(){
+      var i=+el.dataset.i;
+      scanResults[i].item=el.value;
+      refreshSuggest(el, i);
+    };
+  });
+  document.querySelectorAll('.scan-edit-qty').forEach(function(el){ el.oninput=function(){ scanResults[+el.dataset.i].qty=el.value; }; });
+  document.querySelectorAll('.scan-edit-price').forEach(function(el){ el.oninput=function(){ scanResults[+el.dataset.i].price=parseFloat(el.value)||0; }; });
+  document.querySelectorAll('.scan-edit-cur').forEach(function(el){ el.onchange=function(){ scanResults[+el.dataset.i].currency=el.value; }; });
+  document.querySelectorAll('.scan-edit-store').forEach(function(el){ el.onchange=function(){ scanResults[+el.dataset.i].store=el.value; }; });
+}
+
+function commitScanItem(idx) {
+  var it=scanResults[idx]; if (!it||it._added) return;
+  var name = it.item||'Unknown';
+  var store = it.store||'Other';
+  var price = it.price?parseFloat(it.price):0;
+  var dup = findDuplicate(name, store);
+  if (dup > -1) {
+    var old = items[dup];
+    var oldSym = CURRENCY_SYMBOLS[old.currency]||old.currency+' ';
+    var newSym = CURRENCY_SYMBOLS[it.currency||'HKD']||'';
+    if (confirm('You already have "'+name+'" at '+store+' for '+oldSym+old.price.toFixed(2)+'.\n\nUpdate it to '+newSym+price.toFixed(2)+' instead of adding a duplicate?')) {
+      var nx={ qty: it.qty||old.qty, currency: it.currency||'HKD', price: price };
+      items[dup] = Object.assign({}, old, nx, { history: withHistory(old,nx), date:new Date().toISOString() });
+      it._added=true;
+      save(); render(); renderScanRows();
+      return;
+    }
+  }
+  items.push({
+    item: name,
+    qty: it.qty||'',
+    currency: it.currency||'HKD',
+    price: price,
+    store: store,
+    id: Date.now()+idx,
+    date: new Date().toISOString()
+  });
+  it._added=true;
+  save(); render(); renderScanRows();
+}
+
+function skipScanItem(idx) {
+  scanResults[idx]._added=true; // mark as handled (skipped)
+  renderScanRows();
+  // If all done, close
+  if (scanResults.every(function(x){return x._added;})) setTimeout(closeScan, 400);
+}
+
+function commitAllScan() {
+  scanResults.forEach(function(it,idx){
+    if (it._added) return;
+    items.push({
+      item: it.item||'Unknown',
+      qty: it.qty||'',
+      currency: it.currency||'HKD',
+      price: it.price?parseFloat(it.price):0,
+      store: it.store||'Other',
+      id: Date.now()+idx,
+      date: new Date().toISOString()
+    });
+    it._added=true;
+  });
+  save(); render();
+  var st=document.getElementById('scanStatus');
+  st.className='scan-status'; st.textContent='✅ All items added!';
+  document.getElementById('scanResults').style.display='none';
+  setTimeout(closeScan, 1000);
+}
+
+
+
+// ══ CLEANUP: one-off tidy of names and quantities ══
+var cleanSkipped = JSON.parse(localStorage.getItem('freshket_cleanskip')||'[]');
+function saveCleanSkips(){ localStorage.setItem('freshket_cleanskip', JSON.stringify(cleanSkipped)); }
+
+// "(promo)" and friends are deliberate markers — never rewrite those
+function isMarker(s){ return /^(promo|sale|offer|special|discount)$/i.test(s.trim()); }
+
+// Propose a tidier name, or null if the name already looks right
+function cleanName(name) {
+  var n=(name||'').trim(); if(!n) return null;
+  var out=n, why=null;
+
+  // ALL CAPS or shouty names -> Title Case
+  var letters=out.replace(/[^a-zA-Z]/g,''), caps=out.replace(/[^A-Z]/g,'');
+  if (letters.length>2 && caps.length/letters.length>0.8) {
+    out=out.toLowerCase().replace(/\b([a-z])/g,function(m,c){return c.toUpperCase();});
+    why='all capitals';
+  }
+
+  // "Milk (UHT)" -> "Milk, UHT"  (only when there is no comma already, and not a marker)
+  var m=out.match(/^([^(]+)\(([^)]+)\)\s*$/);
+  var outsideBrackets=out.replace(/\([^)]*\)/g,'');
+  if (m && outsideBrackets.indexOf(',')===-1 && !isMarker(m[2])) {
+    out=m[1].trim()+', '+m[2].trim().replace(/,\s*/g,' ');
+    why='brackets';
+  }
+  out=out.replace(/\s+/g,' ').trim();
+  if (out.toLowerCase()===n.toLowerCase() && out===n) return null;
+  return {name:out, why:why||'formatting'};
+}
+
+function qtyProblem(it) {
+  var q=(it.qty||'').trim();
+  if (!q || q==='???' || q==='—') return 'no quantity — this item can never be ranked';
+  if (!parseQty(q)) return 'quantity not understood';
+  if (/^[\d.]+\s*\(/.test(q) && !/[a-z]/i.test(q.split('(')[0])) return 'is this kg or pieces? add a unit';
+  return null;
+}
+
+function buildCleanupList() {
+  var out=[];
+  items.forEach(function(it, idx){
+    var id=String(it.id);
+    if (cleanSkipped.indexOf(id)>-1) return;
+    var nm=cleanName(it.item);
+    var sg=nm?null:suggestName(it.item);
+    var qp=qtyProblem(it);
+    if (nm||sg||qp) out.push({idx:idx, it:it, rename:nm?nm.name:(sg||null), why:nm?nm.why:(sg?'your naming style':null), qty:qp});
+  });
+  return out;
+}
+
+function renderCleanup(content) {
+  var list=buildCleanupList();
+  var html='<div class="clean-banner">🧹 <div><strong>Cleanup</strong> — items whose name or quantity doesn\'t match the rest. Fix what you agree with, skip the rest.</div></div>';
+  if (!list.length) {
+    html+='<div class="live-empty">✅ Nothing to tidy.<br><span style="font-size:11px;">All '+items.length+' items look consistent.</span>';
+    if (cleanSkipped.length) html+='<br><br><button class="btn-cancel" style="width:auto;padding:9px 16px;" onclick="resetCleanSkips()">Show '+cleanSkipped.length+' skipped again</button>';
+    html+='</div>';
+    content.innerHTML=html;
+    return;
+  }
+  var renames=list.filter(function(x){return x.rename;}).length;
+  html+='<div class="live-count">'+list.length+' item'+(list.length!==1?'s':'')+' to review</div>';
+  if (renames>1) html+='<button class="btn-save" style="width:100%;margin-bottom:10px;" onclick="applyAllRenames()">Apply all '+renames+' suggested names</button>';
+
+  list.forEach(function(x){
+    html+='<div class="clean-card">';
+    html+='<div class="clean-store">'+x.it.store+' · '+(x.it.qty||'no qty')+'</div>';
+    if (x.rename) {
+      html+='<div class="clean-names"><span class="clean-old">'+x.it.item+'</span><span class="clean-arrow">→</span><span class="clean-new">'+x.rename+'</span></div>';
+      html+='<div class="clean-why">'+x.why+'</div>';
+    } else {
+      html+='<div class="clean-names"><span class="clean-new">'+x.it.item+'</span></div>';
+    }
+    if (x.qty) html+='<div class="clean-qty">⚠ '+x.qty+'</div>';
+    html+='<div class="clean-actions">';
+    if (x.rename) html+='<button class="clean-apply" onclick="applyRename('+x.idx+')">Apply name</button>';
+    html+='<button class="clean-edit" onclick="editItem('+x.idx+')">Edit…</button>';
+    html+='<button class="clean-skip" onclick="skipClean('+x.idx+')">Skip</button>';
+    html+='</div></div>';
+  });
+  if (cleanSkipped.length) html+='<button class="btn-cancel" style="width:100%;margin-top:6px;" onclick="resetCleanSkips()">Show '+cleanSkipped.length+' skipped again</button>';
+  content.innerHTML=html;
+}
+
+function applyRename(idx) {
+  var it=items[idx]; if(!it) return;
+  var nm=cleanName(it.item); var target=nm?nm.name:suggestName(it.item);
+  if (!target) return;
+  items[idx]=Object.assign({},it,{item:target});
+  save(); renderCleanup(document.getElementById('content'));
+}
+function applyAllRenames() {
+  var list=buildCleanupList().filter(function(x){return x.rename;});
+  if (!list.length) return;
+  if (!confirm('Rename '+list.length+' items to the suggested names?')) return;
+  list.forEach(function(x){ items[x.idx]=Object.assign({},items[x.idx],{item:x.rename}); });
+  save(); renderCleanup(document.getElementById('content'));
+}
+function skipClean(idx) {
+  var it=items[idx]; if(!it) return;
+  cleanSkipped.push(String(it.id)); saveCleanSkips();
+  renderCleanup(document.getElementById('content'));
+}
+function resetCleanSkips() {
+  cleanSkipped=[]; saveCleanSkips();
+  renderCleanup(document.getElementById('content'));
+}
+
+// ══ BASKET: which store is cheapest for a whole shop ══
+var basketSel = JSON.parse(localStorage.getItem('freshket_basket')||'[]');
+var basketQ='';
+
+function saveBasket(){ localStorage.setItem('freshket_basket', JSON.stringify(basketSel)); }
+
+// Every distinct product in the tracker, by its group name
+function basketProducts() {
+  var map={};
+  items.forEach(function(it){
+    var k=groupKey(it.item); if(!k) return;
+    if(!map[k]) map[k]={key:k, label:it.item.split(',')[0].trim(), entries:[]};
+    map[k].entries.push(it);
+  });
+  return Object.keys(map).sort().map(function(k){return map[k];});
+}
+
+// The unit a product is mostly measured in — only these entries can be compared
+function productUnit(entries) {
+  var counts={};
+  entries.forEach(function(it){ var p=ppu(it); if(p) counts[p.unit]=(counts[p.unit]||0)+1; });
+  var best=null;
+  Object.keys(counts).forEach(function(u){
+    if (best===null) { best=u; return; }
+    if (counts[u]>counts[best]) best=u;
+    else if (counts[u]===counts[best]) { var r={kg:3,L:2,pc:1}; if ((r[u]||0)>(r[best]||0)) best=u; }
+  });
+  return best;
+}
+
+// Cheapest per-unit price for one product at one store, in HKD, within the product's own unit
+function bestAt(entries, store, unit) {
+  if (unit===undefined) unit=productUnit(entries);
+  var best=null;
+  entries.forEach(function(it){
+    if (it.store!==store) return;
+    var p=ppu(it); if(!p) return;
+    if (unit && p.unit!==unit) return;
+    var v=toHKD(p.ppu,it.currency);
+    if (best===null||v<best.v) best={v:v, unit:p.unit, it:it};
+  });
+  return best;
+}
+
+function toggleBasket(key) {
+  var i=basketSel.indexOf(key);
+  if (i>-1) basketSel.splice(i,1); else basketSel.push(key);
+  saveBasket();
+  renderBasket(document.getElementById('content'));
+}
+function clearBasket(){ basketSel=[]; saveBasket(); renderBasket(document.getElementById('content')); }
+function basketSearch(v){ basketQ=(v||'').trim().toLowerCase(); renderBasketList(); }
+
+function renderBasket(content) {
+  if (!document.getElementById('basketList')) {
+    var sh='<div class="basket-banner">🧺 <div><strong>Basket</strong> — tick what you buy regularly and see which store is cheapest for the whole shop.</div></div>';
+    sh+='<div id="basketTotals"></div>';
+    sh+='<div class="live-search-wrap"><input class="basket-search" id="basketSearch" type="search" placeholder="Filter products…" autocomplete="off" autocorrect="off" spellcheck="false"></div>';
+    sh+='<div id="basketList"></div>';
+    content.innerHTML=sh;
+    document.getElementById('basketSearch').addEventListener('input', function(){ basketSearch(this.value); });
+  }
+  renderBasketTotals();
+  renderBasketList();
+}
+
+function renderBasketList() {
+  var el=document.getElementById('basketList'); if(!el) return;
+  var prods=basketProducts();
+  var shown=prods.filter(function(pr){ return !basketQ || pr.key.indexOf(basketQ)>-1; });
+  var html='<div class="live-count">'+basketSel.length+' selected of '+prods.length+' products</div>';
+  shown.forEach(function(pr){
+    var on=basketSel.indexOf(pr.key)>-1;
+    html+='<div class="basket-row'+(on?' on':'')+'" onclick="toggleBasket('+JSON.stringify(pr.key).replace(/"/g,'&quot;')+')">';
+    html+='<div class="basket-check">'+(on?'✓':'')+'</div>';
+    html+='<div class="basket-name">'+pr.label+'</div>';
+    html+='<div class="basket-count">'+pr.entries.length+' price'+(pr.entries.length!==1?'s':'')+'</div>';
+    html+='</div>';
+  });
+  if (!shown.length) html+='<div class="live-empty">No products match.</div>';
+  el.innerHTML=html;
+}
+
+function renderBasketTotals() {
+  var el=document.getElementById('basketTotals'); if(!el) return;
+  if (!basketSel.length) { el.innerHTML='<div class="live-empty">Nothing in the basket yet.<br><span style="font-size:11px;">Tick a few products below.</span></div>'; return; }
+  var prods=basketProducts();
+  var chosen=prods.filter(function(pr){ return basketSel.indexOf(pr.key)>-1; });
+  var stores={}; items.forEach(function(it){ stores[it.store]=true; });
+  var storeList=Object.keys(stores);
+
+  // Cheapest price for each product anywhere, and where
+  var globalBest={}, unitOf={};
+  chosen.forEach(function(pr){
+    var u=productUnit(pr.entries); unitOf[pr.key]=u;
+    var best=null;
+    storeList.forEach(function(st){
+      var b=bestAt(pr.entries, st, u);
+      if (b && (best===null || b.v<best.v)) best={v:b.v, unit:b.unit, store:st};
+    });
+    globalBest[pr.key]=best;
+  });
+  var priced=chosen.filter(function(pr){ return globalBest[pr.key]; });
+  var unpriced=chosen.filter(function(pr){ return !globalBest[pr.key]; });
+
+  // Per store: what it covers, plus the rest bought at their cheapest -> one comparable all-in figure
+  var rows=[];
+  storeList.forEach(function(st){
+    var here=0, have=0, away=0, missing=[];
+    priced.forEach(function(pr){
+      var b=bestAt(pr.entries, st, unitOf[pr.key]);
+      if (b) { here+=b.v; have++; }
+      else { away+=globalBest[pr.key].v; missing.push(pr.label); }
+    });
+    if (have>0) rows.push({store:st, here:here, away:away, all:here+away, have:have, need:priced.length, missing:missing});
+  });
+  rows.sort(function(a,b){ return a.all-b.all; });
+  var bestAll=rows.length?rows[0].all:null;
+
+  var splitTotal=0;
+  priced.forEach(function(pr){ splitTotal+=globalBest[pr.key].v; });
+
+  var html='<div class="basket-note">Cost of one unit (1 kg / 1 L / 1 pc) of each ticked product. Stores are compared all-in: their own prices plus anything they don\'t stock bought at its cheapest.</div>';
+
+  // Best split
+  html+='<div class="split-card"><div class="split-head"><div><div class="split-title">Buy each at its cheapest</div><div class="split-sub">'+priced.length+' item'+(priced.length!==1?'s':'')+' across '+
+    Object.keys(priced.reduce(function(a,pr){a[globalBest[pr.key].store]=1;return a;},{})).length+' stores</div></div>'+
+    '<div class="split-total">HK$'+splitTotal.toFixed(0)+'</div></div>';
+  priced.slice().sort(function(a,b){return globalBest[b.key].v-globalBest[a.key].v;}).forEach(function(pr){
+    var g=globalBest[pr.key];
+    html+='<div class="split-row"><span class="split-item">'+pr.label+'</span><span class="split-where">'+g.store+'</span><span class="split-price">HK$'+g.v.toFixed(2)+'/'+g.unit+'</span></div>';
+  });
+  html+='</div>';
+
+  // One-stop comparison
+  html+='<div class="basket-note" style="margin-top:12px;">If you did it all in one trip:</div>';
+  html+='<div class="comparison-card">';
+  rows.forEach(function(r,i){
+    var full=r.have===r.need;
+    var isBest=bestAll!==null&&r.all===bestAll&&rows.length>1;
+    html+='<div class="comp-row" style="cursor:default;">';
+    html+='<div class="rank-badge '+(isBest?'rank-1':'rank-other')+'">'+(isBest?'🥇':(i+1))+'</div>';
+    html+='<div class="store-dot dot-'+stype(r.store)+'"></div>';
+    html+='<div class="comp-main"><div class="comp-store">'+r.store+(isBest?'<span class="live-best-badge">Cheapest</span>':'')+'</div>';
+    html+='<div class="comp-qty">'+r.have+' of '+r.need+' items here'+(full?'':' · HK$'+r.away.toFixed(0)+' elsewhere')+'</div>';
+    if (r.missing.length) html+='<div class="comp-age">not stocked: '+r.missing.slice(0,4).join(', ')+(r.missing.length>4?' +'+(r.missing.length-4):'')+'</div>';
+    html+='</div>';
+    html+='<div class="comp-prices"><div class="comp-unit-price'+(isBest?' best':'')+'">HK$'+r.all.toFixed(0)+'</div>';
+    html+='<div class="comp-total-price">'+(full?'all here':'all-in')+'</div></div>';
+    html+='</div>';
+  });
+  html+='</div>';
+  if (unpriced.length) html+='<div class="basket-note" style="color:var(--orange);">No usable quantity for: '+unpriced.map(function(p){return p.label;}).join(', ')+' — fix in Cleanup to include them.</div>';
+  html+='<button class="btn-cancel" style="width:100%;margin-top:8px;" onclick="clearBasket()">Clear basket</button>';
+  el.innerHTML=html;
+}
+
+// ── LIVE HK ──
+var STORE_NAMES={'WELLCOME':'Wellcome','PARKNSHOP':'PARKnSHOP','JASONS':'Market Place by Jasons','WATSONS':'Watsons','AEON':'AEON','DCHFOOD':'DCH Food Mart'};
+
+function renderLive(content) {
+  // Build shell only once
+  if (!document.getElementById('liveResults')) {
+    var shell='<div class="live-banner">🔴 <div><strong>Live HK Prices</strong> — Consumer Council data, updated daily across 6 major retailers</div></div>';
+    shell+='<div class="live-search-wrap"><input class="live-search" id="liveSearch" type="search" placeholder="Search 2,000+ products…" autocomplete="off" autocorrect="off" spellcheck="false"></div>';
+    shell+='<div id="liveResults"></div>';
+    content.innerHTML=shell;
+    document.getElementById('liveSearch').addEventListener('input', function() {
+      liveQ=this.value.trim();
+      updateLiveResults();
+    });
+    // Pre-fill from main search if any
+    var mq=document.getElementById('search').value.trim();
+    if (mq) { document.getElementById('liveSearch').value=mq; liveQ=mq; }
+    setTimeout(function(){ var el=document.getElementById('liveSearch'); if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);} },80);
+  }
+  updateLiveResults();
+  if (!opwData && !opwLoading) fetchOPW();
+}
+
+function updateLiveResults() {
+  var div=document.getElementById('liveResults'); if (!div) return;
+  if (opwLoading) { div.innerHTML='<div class="live-loading"><span class="live-spinner">⏳</span> Loading live prices…</div>'; return; }
+  if (!opwData) { div.innerHTML='<div class="live-loading">📡 Fetching…</div>'; return; }
+  if (!liveQ||liveQ.length<2) { div.innerHTML='<div class="live-empty">Type a product name to search<br><span style="font-size:11px;color:var(--text-dim);">'+opwData.length+' products available</span></div>'; return; }
+  var q=liveQ.toLowerCase();
+  var res=opwData.filter(function(p) {
+    return ((p.name&&p.name.en&&p.name.en.toLowerCase().includes(q))||(p.brand&&p.brand.en&&p.brand.en.toLowerCase().includes(q))||(p.cat2Name&&p.cat2Name.en&&p.cat2Name.en.toLowerCase().includes(q)));
+  });
+  var html='<div class="live-count">'+res.length+' product'+(res.length!==1?'s':'')+' found</div>';
+  if (!res.length) { div.innerHTML=html+'<div class="live-empty">No products found for "'+liveQ+'"</div>'; return; }
+  res.slice(0,30).forEach(function(prod, pi) {
+    var prices=prod.prices||[]; if (!prices.length) return;
+    var sorted=prices.slice().sort(function(a,b){return parseFloat(a.price)-parseFloat(b.price);});
+    var name=(prod.name&&prod.name.en)?prod.name.en:'Unknown';
+    var brand=(prod.brand&&prod.brand.en)?prod.brand.en:'';
+    var cat=(prod.cat2Name&&prod.cat2Name.en)?prod.cat2Name.en:'';
+    html+='<div class="live-card"><div class="live-card-header"><div class="live-product-name">'+name+'</div>';
+    if (brand) html+='<div class="live-product-brand">'+brand+(cat?' · '+cat:'')+'</div>';
+    html+='</div>';
+    sorted.forEach(function(entry, ei) {
+      var sn=STORE_NAMES[entry.supermarketCode]||entry.supermarketCode;
+      var pr=parseFloat(entry.price), cheap=ei===0&&sorted.length>1;
+      var offer='';
+      if (prod.offers) prod.offers.forEach(function(o){if(o.supermarketCode===entry.supermarketCode&&o.en)offer=o.en;});
+      // Store data in global array to avoid inline JSON issues
+      var key='live_'+pi+'_'+ei;
+      html+='<div class="live-price-row'+(cheap?' best-live':'')+'"><div>';
+      html+='<div class="live-store-name">'+sn+(cheap?'<span class="live-best-badge">Cheapest</span>':'')+'</div>';
+      if (offer) html+='<div class="live-offer">🏷 '+offer+'</div>';
+      html+='</div><div class="live-price-val'+(cheap?' cheapest':'')+'">HK$'+pr.toFixed(2)+'</div>';
+      html+='<button class="live-save-btn" data-name="'+name.replace(/"/g,'&quot;')+'" data-store="'+sn.replace(/"/g,'&quot;')+'" data-price="'+pr+'" onclick="saveLiveItem(this)">+ Save</button></div>';
+    });
+    html+='</div>';
+  });
+  if (res.length>30) html+='<div style="text-align:center;font-size:12px;color:var(--text-dim);padding:12px;">Showing first 30 of '+res.length+'. Narrow your search.</div>';
+  div.innerHTML=html;
+}
+
+function fetchOPW() {
+  if (opwLoading) return;
+  opwLoading=true; updateLiveResults();
+  fetch(OPW_PROXY)
+    .then(function(r){return r.json();})
+    .then(function(data){opwData=data;opwLoading=false;updateLiveResults();})
+    .catch(function(err){
+      console.error('OPW fetch failed',err);
+      opwLoading=false;
+      var div=document.getElementById('liveResults');
+      if (div) div.innerHTML='<div class="live-empty">❌ Could not load live prices.<br><span style="font-size:11px;">Check your connection.</span><br><br><button class="btn-save" style="width:auto;padding:10px 20px;" onclick="opwData=null;opwLoading=false;fetchOPW()">Retry</button></div>';
+    });
+}
+
+// Use data-attributes instead of inline JSON to avoid quoting issues
+function saveLiveItem(btn) {
+  var name=btn.getAttribute('data-name');
+  var store=btn.getAttribute('data-store');
+  var price=parseFloat(btn.getAttribute('data-price'));
+  openModal();
+  setTimeout(function() {
+    document.getElementById('fItem').value=name;
+    document.getElementById('fPrice').value=price.toFixed(2);
+    document.getElementById('fCurrency').value='HKD';
+    var sel=document.getElementById('fStore'), opts=Array.from(sel.options), matched=false;
+    for (var i=0;i<opts.length;i++) {
+      if (store.toLowerCase().includes(opts[i].value.toLowerCase().split(' ')[0])||opts[i].value.toLowerCase().includes(store.toLowerCase().split(' ')[0])) {
+        sel.value=opts[i].value; matched=true; break;
+      }
+    }
+    if (!matched) { var o=document.createElement('option'); o.value=store; o.textContent=store; sel.appendChild(o); sel.value=store; }
+  },350);
+}
+
+// BACKUP / TRANSFER
+function openBackup() {
+  document.getElementById('backupOverlay').classList.add('open');
+  document.getElementById('backupStatus').textContent='';
+  document.getElementById('importBox').value='';
+}
+function closeBackup() { document.getElementById('backupOverlay').classList.remove('open'); }
+function handleBackupOverlay(e) { if (e.target===document.getElementById('backupOverlay')) closeBackup(); }
+function exportData() {
+  var json=JSON.stringify(items);
+  var status=document.getElementById('backupStatus');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(json).then(function() {
+      status.style.color='var(--green)';
+      status.textContent='Copied! '+items.length+' items. Paste into the new phone.';
+    }).catch(function() { fallbackCopy(json, status); });
+  } else { fallbackCopy(json, status); }
+}
+function fallbackCopy(json, status) {
+  var box=document.getElementById('importBox');
+  box.value=json; box.select();
+  try { document.execCommand('copy'); status.style.color='var(--green)'; status.textContent='Copied from the box below ('+items.length+' items)'; }
+  catch(e) { status.style.color='var(--orange)'; status.textContent='Select the text in the box and copy manually'; }
+}
+function downloadData() {
+  var json=JSON.stringify(items, null, 2);
+  var blob=new Blob([json], {type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download='freshket-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  var status=document.getElementById('backupStatus');
+  status.style.color='var(--green)';
+  status.textContent='Backup file downloaded ('+items.length+' items)';
+}
+function importData() {
+  var raw=document.getElementById('importBox').value.trim();
+  var status=document.getElementById('backupStatus');
+  if (!raw) { status.style.color='var(--orange)'; status.textContent='Paste your backup data first'; return; }
+  try {
+    var parsed=JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error('Not valid');
+    if (!confirm('Import '+parsed.length+' items? This will REPLACE all current data on this device.')) return;
+    items=parsed; save(); render();
+    status.style.color='var(--green)';
+    status.textContent='Imported '+parsed.length+' items successfully!';
+    setTimeout(function(){ closeBackup(); }, 1400);
+  } catch(e) {
+    status.style.color='var(--red)';
+    status.textContent='Invalid backup data. Check you copied it all.';
+  }
+}
+
+document.getElementById('search').addEventListener('input', render);
+init();
+refreshRates();
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script>
+</body>
 </html>
