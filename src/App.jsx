@@ -86,13 +86,40 @@ const autoRatePatch = (q) => ({
   marketRateAt: q.dataTime, marketRateAuto: true, marketRateUpdated: new Date(q.dataTime).toLocaleString(),
 });
 
-// Card rate: your typed rate if any, otherwise market rate with the card's fee added
-function cardRateInfo(wallet, card) {
-  const typed = parseFloat(wallet.cardOverrides?.[card?.id]?.rate) || 0;
+// Card rate: your typed rate for 24 hours (card rates change daily), otherwise market rate with the card's fee added
+const CARD_RATE_TTL = 24 * 60 * 60 * 1000;
+
+// A typed rate less than 24 hours old (rate is 0 while it's still being typed, e.g. "0.")
+function activeTypedRate(wallet, cardId, now = Date.now()) {
+  const ov = wallet.cardOverrides?.[cardId];
+  if (!ov || ov.rate === "" || ov.rate == null) return null;
+  const at = Number(ov.at) || 0;
+  if (now - at >= CARD_RATE_TTL) return null;
+  return { raw: String(ov.rate), rate: parseFloat(ov.rate) || 0, at, until: at + CARD_RATE_TTL };
+}
+
+function cardRateInfo(wallet, card, now = Date.now()) {
+  const typed = activeTypedRate(wallet, card?.id, now);
   const market = parseFloat(wallet.marketRate) || 0;
   const fee = parseFloat(card?.markup) || 0;
   const autoRate = market > 0 ? market / (1 + fee / 100) : 0;
-  return typed > 0 ? { rate: typed, auto: false, autoRate, fee } : { rate: autoRate, auto: true, autoRate, fee };
+  return typed && typed.rate > 0
+    ? { rate: typed.rate, auto: false, autoRate, fee, typed }
+    : { rate: autoRate, auto: true, autoRate, fee, typed };
+}
+
+// Remove typed card rates older than 24 hours (they are ignored anyway; this keeps backups tidy)
+function dropExpiredCardRates(s, now = Date.now()) {
+  let changed = false;
+  const wallets = {};
+  for (const [code, w] of Object.entries(s.wallets || {})) {
+    const ov = w.cardOverrides || {};
+    const kept = {};
+    for (const id of Object.keys(ov)) if (activeTypedRate(w, id, now)) kept[id] = ov[id];
+    if (Object.keys(kept).length !== Object.keys(ov).length) { changed = true; wallets[code] = { ...w, cardOverrides: kept }; }
+    else wallets[code] = w;
+  }
+  return changed ? { ...s, wallets } : s;
 }
 
 // Blended rate of the exchanges recorded before a moment (ids are creation timestamps)
@@ -371,9 +398,9 @@ const T = {
   divider: "#edf0f4",
 };
 
-function Card({ children, title, action, style: s }) {
+function Card({ children, title, action, style: s, id }) {
   return (
-    <div style={{ background: T.card, border: `1px solid ${T.cardBorder}`, borderRadius: 14, padding: "16px 14px", ...s }}>
+    <div id={id} style={{ background: T.card, border: `1px solid ${T.cardBorder}`, borderRadius: 14, padding: "16px 14px", ...s }}>
       {(title || action) && (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
           {title && <h3 style={{ margin: 0, fontSize: 13, fontWeight: 700, color: T.text, letterSpacing: 0.2 }}>{title}</h3>}
@@ -479,12 +506,29 @@ function Btn({ onClick, children, disabled, variant = "primary", style: s }) {
   );
 }
 
+// ─── Home-screen shortcuts ──────────────────────────────────────────────────
+// Long-press the app icon: each shortcut opens /?go=… and lands on its section.
+
+const LAUNCH_TARGETS = {
+  spend: { tab: "spend", el: "spend-form" },
+  check: { tab: "exchange", el: "shop-check" },
+  record: { tab: "exchange", el: "record-exchange" },
+};
+
+function readLaunchTarget() {
+  try {
+    return LAUNCH_TARGETS[new URLSearchParams(window.location.search).get("go")] || null;
+  } catch (e) { return null; }
+}
+
 // ─── Main App ───────────────────────────────────────────────────────────────
 
 export default function TravelFX() {
   const [state, setState] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState("wallet");
+  const launchRef = useRef(undefined);
+  if (launchRef.current === undefined) launchRef.current = readLaunchTarget();
+  const [tab, setTab] = useState(() => launchRef.current?.tab || "wallet");
   const [rateStatus, setRateStatus] = useState({ loading: false, error: false, oxrError: null });
   const fileInputRef = useRef(null);
   const stateRef = useRef(null);
@@ -494,7 +538,7 @@ export default function TravelFX() {
   useEffect(() => {
     (async () => {
       const loaded = await loadState();
-      setState(loaded || defaultState());
+      setState(loaded ? dropExpiredCardRates(loaded) : defaultState());
       setLoading(false);
     })();
   }, []);
@@ -502,6 +546,17 @@ export default function TravelFX() {
   useEffect(() => {
     if (state && !loading) saveState(state);
   }, [state, loading]);
+
+  // Opened from a shortcut: jump to its section once loaded, then tidy the address
+  useEffect(() => {
+    if (loading) return;
+    const target = launchRef.current;
+    launchRef.current = null;
+    try {
+      if (window.location.search) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    } catch (e) { /* ignore */ }
+    if (target) setTimeout(() => document.getElementById(target.el)?.scrollIntoView?.({ block: "start" }), 0);
+  }, [loading]);
 
   const update = useCallback((patch) => setState((p) => ({ ...p, ...patch })), []);
 
@@ -1008,7 +1063,7 @@ function ExchangeTab({ state, update, updateWallet, home, travel, wallet, wallet
       </Card>
 
       {/* ═══ RATE CHECKER (before changing money) ═══ */}
-      <Card title="🔍 Check a Shop's Rate">
+      <Card id="shop-check" title="🔍 Check a Shop's Rate" style={{ scrollMarginTop: 56 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <p style={{ margin: 0, fontSize: 12, color: T.textSec }}>
             Standing at a money changer? Punch in the number on their board and see instantly if it's good — no need to change any money first.
@@ -1189,7 +1244,7 @@ function ExchangeTab({ state, update, updateWallet, home, travel, wallet, wallet
       </Card>
 
       {/* Record exchange */}
-      <div ref={recordRef} style={{ scrollMarginTop: 56 }}>
+      <div ref={recordRef} id="record-exchange" style={{ scrollMarginTop: 56 }}>
       <Card title={`✍️ Record an Exchange`}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {lockRate > 0 ? (
@@ -1428,7 +1483,7 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {state.cards.map((card, i) => {
             const info = cardRateInfo(wallet, card);
-            const typed = wallet.cardOverrides?.[card.id];
+            const typed = info.typed; // only while it is less than 24 hours old
             return (
               <div key={card.id} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 118px auto", gap: 6, alignItems: "center" }}>
@@ -1440,9 +1495,9 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
                   ) : <span />}
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 6, alignItems: "center" }}>
-                  <NumInput value={typed?.rate || ""} onChange={(v) => setCardOverride(card.id, v)}
+                  <NumInput value={typed ? typed.raw : ""} onChange={(v) => setCardOverride(card.id, v)}
                     placeholder={info.autoRate > 0 ? `${fmtRate(info.autoRate)} (auto)` : "Rate"} prefix="Rate" />
-                  {typed?.rate ? (
+                  {typed ? (
                     <button onClick={() => setCardOverride(card.id, "")}
                       style={{ background: T.accentLight, border: "none", borderRadius: 6, color: T.accent, padding: "5px 10px", fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>↺ Auto</button>
                   ) : (
@@ -1450,19 +1505,19 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
                   )}
                 </div>
                 <div style={{ fontSize: 11, color: T.textTer }}>
-                  {typed?.rate ? `Your rate, typed ${fmtWhen(typed.at)}` : info.autoRate > 0 ? `Market rate + ${info.fee}% fee` : "Needs the market rate (Exchange tab)"}
+                  {!info.auto ? `Your rate, typed ${fmtWhen(typed.at)} · back to auto ${fmtWhen(typed.until)}` : info.autoRate > 0 ? `Market rate + ${info.fee}% fee` : "Needs the market rate (Exchange tab)"}
                 </div>
               </div>
             );
           })}
           <p style={{ margin: 0, fontSize: 11, color: T.textTer }}>
-            Rates are calculated from the market rate and each card's fee. To use your bank's exact rate, type it in. Changes never affect past expenses.
+            Rates are calculated from the market rate and each card's fee. To use your bank's exact rate, type it in: card rates change daily, so it's used for 24 hours. Changes never affect past expenses.
           </p>
         </div>
       </Card>
 
       {/* Record spend */}
-      <Card title="Record a Spend">
+      <Card id="spend-form" title="Record a Spend" style={{ scrollMarginTop: 56 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <input value={desc} onChange={(e) => setDesc(e.target.value)} enterKeyHint="done" placeholder="What did you buy?"
             style={{ width: "100%", boxSizing: "border-box", background: T.input, border: `1px solid ${T.inputBorder}`, borderRadius: 10, color: T.text, padding: "10px 14px", fontSize: 14, fontFamily: "inherit", outline: "none" }} />
@@ -1512,7 +1567,7 @@ function SpendTab({ state, update, updateWallet, home, travel, wallet, walletCod
               {method === "card" && cardRateVal > 0 && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ fontSize: 13, color: T.textSec }}>{selectedCard.name}{cardInfo.auto ? " (auto rate)" : ""}</span>
+                    <span style={{ fontSize: 13, color: T.textSec }}>{selectedCard.name}{cardInfo.auto ? " (auto rate)" : " (your rate)"}</span>
                     <span style={{ fontSize: 16, fontWeight: 800, fontFamily: "'DM Mono', monospace" }}>{home.symbol}{fmt(cardCostHome)}</span>
                   </div>
                   {sur > 0 && <div style={{ fontSize: 11, color: T.warn }}>Includes {sur}% surcharge ({travel.symbol}{fmt(amtWithSurcharge - amt)} extra)</div>}
